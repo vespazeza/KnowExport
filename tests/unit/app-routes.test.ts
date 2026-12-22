@@ -8,5 +8,6 @@ describe('app route coverage', () => {
   test('every Sidebar link has an index page, not just a [id] child', () => {
     expect(existsSync(resolve(appDir, 'review/page.tsx'))).toBe(true)
     expect(existsSync(resolve(appDir, 'publish/page.tsx'))).toBe(true)
+    expect(existsSync(resolve(appDir, 'develop/page.tsx'))).toBe(true)
   })
 })

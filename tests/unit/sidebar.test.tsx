@@ -7,6 +7,7 @@ describe('Sidebar', () => {
     ['/', 'คลังข้อมูล'],
     ['/add', 'เพิ่มข้อมูล'],
     ['/review/123', 'ตรวจสรุป'],
+    ['/develop', 'สิ่งที่ต้องพัฒนา'],
     ['/publish/999', 'สื่อประชาสัมพันธ์'],
     ['/history', 'ประวัติ'],
   ])('marks %s active on the %s link', (path, label) => {

@@ -25,6 +25,11 @@ const NAV_ITEMS: NavItem[] = [
     ),
   },
   {
+    href: '/develop',
+    label: 'สิ่งที่ต้องพัฒนา',
+    icon: <path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14" />,
+  },
+  {
     href: '/publish',
     label: 'สื่อประชาสัมพันธ์',
     icon: (
