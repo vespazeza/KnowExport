@@ -4,6 +4,8 @@ import { getToken } from 'next-auth/jwt'
 export const isProtectedPath = (pathname: string): boolean =>
   pathname !== '/login' &&
   !pathname.startsWith('/login/') &&
+  pathname !== '/register' &&
+  !pathname.startsWith('/register/') &&
   pathname !== '/api/auth' &&
   !pathname.startsWith('/api/auth/')
 
