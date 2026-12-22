@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>คลังข้อมูล</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F3F5F9}
+a{color:#1D3AC4}a:hover{color:#101828}
+:focus-visible{outline:3px solid #2446E8;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0!important}
+@media (max-width:700px){.pad{padding-left:18px!important;padding-right:18px!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F3F5F9; color: #101828; font-family: Anuphan,Tahoma,sans-serif; font-size: 16px; line-height: 1.6">
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; align-items: stretch">
+<aside style="flex: 1 1 236px; box-sizing: border-box; padding: 28px 16px; background: #ffffff; display: flex; flex-direction: column; gap: 28px">
+<div style="padding: 0 10px; display: flex; align-items: center; gap: 12px">
+<svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true"><rect width="38" height="38" rx="12" fill="#2446E8"></rect><path d="M11 27V13h11M11 20h9" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><path d="M21 27l8-8M23 18.500h6.500V25" stroke="#FFD45C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span style="font-size: 18px; line-height: 1.3; font-weight: 700">คลังความรู้<br>ส่งออก</span>
+</div>
+<nav aria-label="เมนูหลัก" style="display: flex; flex-direction: column; gap: 4px">
+<a href="Main.dc.html" aria-current="page" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 600; text-decoration: none; color: #1D3AC4; background: #EDF1FF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M4 5h5v14H4zM9 5h5v14H9zM15.2 6.2l3.9-1 3 13-3.9 1z"></path></svg>คลังข้อมูล</a>
+<a href="Add.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none; color: #36425A; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M12 5v14M5 12h14"></path></svg>เพิ่มข้อมูล</a>
+<a href="Review.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none; color: #36425A; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M9 5H5v15h14V5h-4M9 3h6v4H9zM8.5 13.5l2.5 2.5 4.5-5"></path></svg>ตรวจสรุป</a>
+<a href="Publish.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none; color: #36425A; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M4 10v4h3l9 4.5v-13L7 10zM7 14l1.5 5.5H11L9.8 15.4M19.5 9.5a4 4 0 0 1 0 5"></path></svg>สื่อประชาสัมพันธ์</a>
+<a href="History.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none; color: #36425A; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7v5l3.5 2"></path></svg>ประวัติ</a>
+</nav>
+</aside>
+<div style="flex: 999 1 560px; min-width: 0">
+<main class="pad" style="box-sizing: border-box; width: 100%; max-width: 1280px; margin: 0 auto; padding: 40px 40px 56px; display: flex; flex-direction: column; gap: 32px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px">
+<div style="flex: 1 1 480px; display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: 36px; line-height: 1.35; font-weight: 700; text-wrap: balance">วันนี้ค้นเรื่องส่งออกอะไรดี</h1>
+<div style="position: relative; max-width: 720px">
+<label for="q" style="position: absolute; left: 20px; top: 18px; display: flex; color: #4B5768" aria-label="ค้นในคลัง"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></label>
+<input id="q" type="search" value="{{ q }}" onInput="{{ setQ }}" placeholder="ชื่อเรื่อง หน่วยงาน หรือเลขทะเบียน" style="box-sizing: border-box; width: 100%; min-height: 60px; padding: 12px 20px 12px 56px; border: 0; border-radius: 18px; background: #ffffff; box-shadow: 0 1px 2px rgba(16,24,40,.08), 0 8px 24px rgba(16,24,40,.06); color: #101828; font-family: Anuphan,Tahoma,sans-serif; font-size: 18px">
+</div>
+</div>
+<a href="Add.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 8px 20px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 14px; font-family: Anuphan,Tahoma,sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; text-decoration: none; background: #2446E8; color: #ffffff; min-height: 60px; padding: 8px 26px; border-radius: 18px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M12 5v14M5 12h14"></path></svg>เพิ่มลิงก์หรือไฟล์</a>
+</div>
+<section aria-label="งานที่ต้องทำต่อ" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px">
+<a href="Review.dc.html" style="position: relative; overflow: hidden; box-sizing: border-box; min-height: 196px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; border-radius: 24px; background: #2446E8; color: #ffffff; text-decoration: none">
+<svg width="230" height="230" viewBox="0 0 230 230" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="1.5" aria-hidden="true" style="position: absolute; right: -112px; bottom: -136px"><circle cx="115" cy="115" r="113"></circle><ellipse cx="115" cy="115" rx="76" ry="113"></ellipse><ellipse cx="115" cy="115" rx="36" ry="113"></ellipse><path d="M115 2v226M2 115h226M16 60h198M16 170h198"></path></svg>
+<span style="position: relative; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 15px">รอคุณตรวจ</span><strong style="font-size: 20px; line-height: 1.5; font-weight: 600">หนังสือรับรองถิ่นกำเนิดสินค้าทางอิเล็กทรอนิกส์</strong></span>
+<span style="position: relative; display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600">ตรวจต่ออีก 3 ข้อ <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+</a>
+<a href="Review.dc.html" style="background: #ffffff; border-radius: 24px; box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 10px 28px rgba(16,24,40,.05); box-sizing: border-box; min-height: 196px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; color: #101828; text-decoration: none">
+<span style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 15px; color: #4B5768">รอวิเคราะห์</span><strong style="font-size: 20px; line-height: 1.5; font-weight: 600">รายการพิกัดสินค้าที่ต้องขอใบอนุญาตส่งออก</strong></span>
+<span style="display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; color: #2446E8">เริ่มวิเคราะห์ <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+</a>
+<a href="Publish.dc.html" style="background: #ffffff; border-radius: 24px; box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 10px 28px rgba(16,24,40,.05); box-sizing: border-box; min-height: 196px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; color: #101828; text-decoration: none">
+<span style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 15px; color: #4B5768">สื่อที่เผยแพร่ล่าสุด</span><strong style="font-size: 20px; line-height: 1.5; font-weight: 600">ใบกำกับสินค้าและใบรายการบรรจุหีบห่อ</strong></span>
+<span style="display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; color: #2446E8">นำไปใช้ซ้ำ <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+</a>
+</section>
+<section aria-label="รายการในคลัง" style="display: flex; flex-direction: column; gap: 18px">
+<div role="group" aria-label="หัวข้อ" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ topics }}" as="t" hint-placeholder-count="7">
+<button type="button" onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="{{ t.style }}">{{ t.name }}<span style="{{ t.num }}">{{ t.count }}</span></button>
+</sc-for>
+</div>
+<div style="background: #ffffff; border-radius: 24px; box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 10px 28px rgba(16,24,40,.05); padding: 10px 10px 12px">
+<div style="padding: 10px 12px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px">
+<div role="group" aria-label="ชนิดข้อมูล" style="padding: 4px; display: flex; flex-wrap: wrap; gap: 2px; border-radius: 14px; background: #EEF1F6">
+<sc-for list="{{ kinds }}" as="k" hint-placeholder-count="5">
+<button type="button" onClick="{{ k.pick }}" aria-pressed="{{ k.on }}" style="{{ k.style }}">{{ k.name }}</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+<span aria-live="polite" style="font-size: 15px; color: #4B5768">พบ {{ n }} รายการ</span>
+<select aria-label="สถานะ" onChange="{{ setSt }}" value="{{ st }}" style="box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #7D889B; border-radius: 14px; background: #ffffff; color: #101828; font-family: Anuphan,Tahoma,sans-serif; font-size: 16px; width: 176px">
+<option value="">ทุกสถานะ</option><option value="รอวิเคราะห์">รอวิเคราะห์</option><option value="รอตรวจ">รอตรวจ</option><option value="เผยแพร่แล้ว">เผยแพร่แล้ว</option><option value="เก็บลิงก์">เก็บลิงก์</option>
+</select>
+</div>
+</div>
+<sc-if value="{{ has }}" hint-placeholder-val="{{ true }}">
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 860px">
+<thead><tr>
+<th scope="col" style="padding: 8px 12px 10px; text-align: left; font-size: 14px; font-weight: 500; color: #4B5768; border-bottom: 1px solid #E9ECF2; width: 8%">ชนิด</th>
+<th scope="col" style="padding: 8px 12px 10px; text-align: left; font-size: 14px; font-weight: 500; color: #4B5768; border-bottom: 1px solid #E9ECF2; width: 45%">เรื่อง</th>
+<th scope="col" style="padding: 8px 12px 10px; text-align: left; font-size: 14px; font-weight: 500; color: #4B5768; border-bottom: 1px solid #E9ECF2; width: 16%">หัวข้อ</th>
+<th scope="col" style="padding: 8px 12px 10px; text-align: left; font-size: 14px; font-weight: 500; color: #4B5768; border-bottom: 1px solid #E9ECF2; width: 15%">สถานะ</th>
+<th scope="col" style="padding: 8px 12px 10px; text-align: left; font-size: 14px; font-weight: 500; color: #4B5768; border-bottom: 1px solid #E9ECF2; width: 16%"><br></th>
+</tr></thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
+<tr>
+<td style="padding: 13px 12px; font-size: 15px; line-height: 1.55; vertical-align: middle; border-bottom: 1px solid #E9ECF2"><span style="{{ r.kindStyle }}">{{ r.kind }}</span></td>
+<th scope="row" style="padding: 13px 12px; font-size: 15px; line-height: 1.55; vertical-align: middle; border-bottom: 1px solid #E9ECF2; text-align: left; font-weight: 400"><span style="display: block; font-size: 16px; font-weight: 600">{{ r.title }}</span><span style="display: block; font-size: 14px; color: #4B5768">{{ r.src }} · {{ r.id }} · {{ r.date }}</span></th>
+<td style="padding: 13px 12px; font-size: 15px; line-height: 1.55; vertical-align: middle; border-bottom: 1px solid #E9ECF2">{{ r.topic }}</td>
+<td style="padding: 13px 12px; font-size: 15px; line-height: 1.55; vertical-align: middle; border-bottom: 1px solid #E9ECF2"><span style="display: inline-flex; align-items: center; gap: 8px; white-space: nowrap"><span aria-hidden="true" style="{{ r.dot }}"></span>{{ r.st }}</span></td>
+<td style="padding: 13px 12px; font-size: 15px; line-height: 1.55; vertical-align: middle; border-bottom: 1px solid #E9ECF2; text-align: right"><a href="{{ r.href }}" aria-label="{{ r.label }}" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 12px; background: #EDF1FF; color: #1D3AC4; font-weight: 600; text-decoration: none; white-space: nowrap">{{ r.act }}</a></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</sc-if>
+<sc-if value="{{ none }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 48px 24px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px">
+<h2 style="margin: 0; font-size: 21px; line-height: 1.45; font-weight: 600">ยังไม่มีเรื่องนี้ในคลัง</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.65; color: #4B5768">ลองใช้คำที่สั้นลง หรือล้างตัวกรองแล้วค้นใหม่</p>
+<button type="button" onClick="{{ clear }}" style="box-sizing: border-box; min-height: 48px; padding: 8px 20px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 14px; font-family: Anuphan,Tahoma,sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; text-decoration: none; background: #E6EAF3; color: #101828">ล้างตัวกรอง</button>
+</div>
+</sc-if>
+</div>
+</section>
+</main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1430}}'>
+const TOPICS = ['ถิ่นกำเนิดสินค้า', 'พิธีการศุลกากร', 'มาตรการคู่ค้า', 'ใบอนุญาตส่งออก', 'สิทธิ FTA', 'ตลาดและกิจกรรม'];
+const KIND = { 'PDF': ['#FDE7E3', '#9B2412'], 'Word': ['#E2EBFF', '#1D46B8'], 'Excel': ['#DCF4E6', '#0D6237'], 'ลิงก์': ['#E9ECF2', '#36425A'] };
+const DOT = { 'รอวิเคราะห์': '#8A94A6', 'รอตรวจ': '#E8590C', 'เผยแพร่แล้ว': '#0B8F55', 'เก็บลิงก์': '#2446E8' };
+const D = [
+['PDF', 'หลักเกณฑ์ขอหนังสือรับรองถิ่นกำเนิดสินค้าทางอิเล็กทรอนิกส์', 'KB-2569-0148', 'ประกาศตัวอย่าง', 'ถิ่นกำเนิดสินค้า', '22 ธ.ค. 2569', 'รอตรวจ', 'Review.dc.html', 'ตรวจสรุป'],
+['Excel', 'รายการพิกัดสินค้าที่ต้องขอใบอนุญาตส่งออก', 'KB-2569-0147', 'ประกาศตัวอย่าง', 'ใบอนุญาตส่งออก', '21 ธ.ค. 2569', 'รอวิเคราะห์', 'Review.dc.html', 'วิเคราะห์'],
+['ลิงก์', 'Market Access Map ค้นภาษีและมาตรการนำเข้าปลายทาง', 'KB-2569-0146', 'macmap.org', 'มาตรการคู่ค้า', '21 ธ.ค. 2569', 'เก็บลิงก์', 'https://www.macmap.org', 'เปิดลิงก์'],
+['Word', 'แนวปฏิบัติจัดทำใบกำกับสินค้าและใบรายการบรรจุหีบห่อ', 'KB-2569-0145', 'ประกาศตัวอย่าง', 'พิธีการศุลกากร', '18 ธ.ค. 2569', 'เผยแพร่แล้ว', 'Publish.dc.html', 'ดูสื่อ'],
+['ลิงก์', 'กรมเจรจาการค้าระหว่างประเทศ', 'KB-2569-0144', 'dtn.go.th', 'สิทธิ FTA', '17 ธ.ค. 2569', 'เก็บลิงก์', 'https://www.dtn.go.th', 'เปิดลิงก์'],
+['ลิงก์', 'National Single Window ของไทย', 'KB-2569-0143', 'thainsw.net', 'พิธีการศุลกากร', '17 ธ.ค. 2569', 'เก็บลิงก์', 'https://www.thainsw.net', 'เปิดลิงก์'],
+['ลิงก์', 'กรมส่งเสริมการค้าระหว่างประเทศ', 'KB-2569-0142', 'ditp.go.th', 'ตลาดและกิจกรรม', '16 ธ.ค. 2569', 'เก็บลิงก์', 'https://www.ditp.go.th', 'เปิดลิงก์'],
+['PDF', 'ข้อกำหนดฉลากอาหารของประเทศคู่ค้า', 'KB-2569-0141', 'ประกาศตัวอย่าง', 'มาตรการคู่ค้า', '15 ธ.ค. 2569', 'เผยแพร่แล้ว', 'Publish.dc.html', 'ดูสื่อ'],
+['ลิงก์', 'กรมศุลกากร', 'KB-2569-0140', 'customs.go.th', 'พิธีการศุลกากร', '15 ธ.ค. 2569', 'เก็บลิงก์', 'https://www.customs.go.th', 'เปิดลิงก์'],
+['ลิงก์', 'กรมการค้าต่างประเทศ', 'KB-2569-0139', 'dft.go.th', 'ถิ่นกำเนิดสินค้า', '14 ธ.ค. 2569', 'เก็บลิงก์', 'https://www.dft.go.th', 'เปิดลิงก์']
+].map((a) => ({ kind: a[0], title: a[1], id: a[2], src: a[3], topic: a[4], date: a[5], st: a[6], href: a[7], act: a[8] }));
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { q: '', topic: '', kind: '', st: '' }; }
+  renderVals() {
+    const s = this.state, q = s.q.trim().toLowerCase();
+    const rows = D.filter((r) => (!s.topic || r.topic === s.topic) && (!s.kind || r.kind === s.kind) && (!s.st || r.st === s.st) && (!q || (r.title + r.id + r.src + r.topic).toLowerCase().includes(q)))
+      .map((r) => ({ ...r, label: r.act + ' ' + r.title, kindStyle: 'flex: 0 0 auto; box-sizing: border-box; width: 52px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; font-size: 14px; font-weight: 600; background: ' + KIND[r.kind][0] + '; color: ' + KIND[r.kind][1], dot: 'width: 9px; height: 9px; border-radius: 99px; background: ' + DOT[r.st] }));
+    const topics = ['', ...TOPICS].map((name) => { const on = s.topic === name; return { name: name || 'ทุกหัวข้อ', on, count: name ? D.filter((r) => r.topic === name).length : D.length, pick: () => this.setState({ topic: name }),
+      num: 'font-size: 14px; font-weight: 400; color: ' + (on ? '#D5DAE5' : '#4B5768'),
+      style: "min-height: 46px; padding: 0 18px; display: inline-flex; align-items: center; gap: 10px; border: 0; border-radius: 99px; cursor: pointer; font-family: Anuphan,Tahoma,sans-serif; font-size: 16px; font-weight: 500; background: " + (on ? '#101828' : '#ffffff') + '; color: ' + (on ? '#ffffff' : '#101828') }; });
+    const kinds = ['', 'ลิงก์', 'PDF', 'Word', 'Excel'].map((k) => { const on = s.kind === k; return { name: k || 'ทั้งหมด', on, pick: () => this.setState({ kind: k }), style: "min-height: 44px; padding: 0 16px; border: 0; border-radius: 11px; cursor: pointer; font-family: Anuphan,Tahoma,sans-serif; font-size: 15px; font-weight: 600; " + (on ? 'background: #ffffff; color: #101828; box-shadow: 0 1px 3px rgba(16,24,40,.18)' : 'background: transparent; color: #4B5768') }; });
+    return { q: s.q, st: s.st, rows, topics, kinds, n: rows.length, has: rows.length > 0, none: rows.length === 0,
+      setQ: (e) => this.setState({ q: e.target.value }), setSt: (e) => this.setState({ st: e.target.value }),
+      clear: () => this.setState({ q: '', topic: '', kind: '', st: '' }) };
+  }
+}
+</script>
+</body>
+</html>

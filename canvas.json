@@ -1,0 +1,57 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1430,
+      "title": "1. คลังข้อมูล",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Add.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 980,
+      "title": "2. เพิ่มข้อมูล",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Review.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 1050,
+      "title": "3. ตรวจสรุป",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Publish.dc.html",
+      "x": 0,
+      "y": 1550,
+      "w": 1440,
+      "h": 1060,
+      "title": "4. สื่อประชาสัมพันธ์",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "History.dc.html",
+      "x": 1520,
+      "y": 1550,
+      "w": 1440,
+      "h": 1190,
+      "title": "5. ประวัติ",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}
