@@ -42,4 +42,22 @@ describe('RegisterPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('อีเมลนี้ถูกใช้สมัครแล้ว')
     expect(push).not.toHaveBeenCalled()
   })
+
+  test('recovers with a fallback error when the network request itself fails', async () => {
+    vi.mocked(fetch).mockRejectedValueOnce(new Error('network down'))
+    render(<RegisterPage />)
+    await fillValidForm()
+    await userEvent.click(screen.getByRole('button', { name: 'สมัครสมาชิก' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('เกิดข้อผิดพลาด กรุณาลองใหม่')
+    expect(screen.getByRole('button', { name: 'สมัครสมาชิก' })).not.toBeDisabled()
+  })
+
+  test('recovers with a fallback error when the error response body is not JSON', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response('internal error', { status: 500 }))
+    render(<RegisterPage />)
+    await fillValidForm()
+    await userEvent.click(screen.getByRole('button', { name: 'สมัครสมาชิก' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('เกิดข้อผิดพลาด กรุณาลองใหม่')
+    expect(screen.getByRole('button', { name: 'สมัครสมาชิก' })).not.toBeDisabled()
+  })
 })

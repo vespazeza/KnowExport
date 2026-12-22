@@ -19,12 +19,13 @@ export async function runSeed(client: PrismaClient = prisma) {
   }
 
   if (process.env.ADMIN_EMAIL && process.env.ADMIN_SEED_PASSWORD) {
+    const email = process.env.ADMIN_EMAIL.trim().toLowerCase()
     await client.user.upsert({
-      where: { email: process.env.ADMIN_EMAIL },
+      where: { email },
       update: {},
       create: {
         name: 'ผู้ดูแลระบบ',
-        email: process.env.ADMIN_EMAIL,
+        email,
         passwordHash: await bcrypt.hash(process.env.ADMIN_SEED_PASSWORD, 10),
         role: 'ADMIN',
       },

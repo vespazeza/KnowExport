@@ -28,6 +28,12 @@ describe('authorizeCredentials', () => {
     expect(await authorizeCredentials(prisma, 'nobody@x.com', 'nope')).toBeNull()
   })
 
+  test('matches a stored email regardless of the case typed at login', async () => {
+    const prisma = fakePrisma({ email: 'a@gmail.com', passwordHash: await bcrypt.hash('secret', 10), role: 'STAFF' })
+    const user = await authorizeCredentials(prisma, 'A@Gmail.com', 'secret')
+    expect(user).toMatchObject({ email: 'a@gmail.com', role: 'STAFF' })
+  })
+
   test('never throws or logs the raw password', async () => {
     const logSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     const prisma = fakePrisma(null)

@@ -12,7 +12,7 @@ export async function authorizeCredentials(
   email: string,
   password: string
 ): Promise<AuthorizedUser | null> {
-  const user = await db.user.findUnique({ where: { email } })
+  const user = await db.user.findUnique({ where: { email: email.trim().toLowerCase() } })
   if (!user) return null
 
   const valid = await bcrypt.compare(password, user.passwordHash)

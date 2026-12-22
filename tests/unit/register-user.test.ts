@@ -65,4 +65,13 @@ describe('registerUser', () => {
     const result = await registerUser(db, { name: 'ทดสอบ', email: 'a@gmail.com', password: 'password1' })
     expect(result).toEqual({ ok: false, error: 'EMAIL_TAKEN' })
   })
+
+  test('returns EMAIL_TAKEN (not a thrown error) when two registrations race past the pre-check', async () => {
+    const { db } = fakePrisma(null)
+    db.user.create = async () => {
+      throw Object.assign(new Error('Unique constraint failed'), { code: 'P2002' })
+    }
+    const result = await registerUser(db, { name: 'ทดสอบ', email: 'a@gmail.com', password: 'password1' })
+    expect(result).toEqual({ ok: false, error: 'EMAIL_TAKEN' })
+  })
 })

@@ -35,8 +35,15 @@ export async function registerUser(
   if (existing) return { ok: false, error: 'EMAIL_TAKEN' }
 
   const passwordHash = await bcrypt.hash(input.password, 10)
-  const user = await db.user.create({
-    data: { name: input.name, email: input.email, passwordHash, role: 'STAFF' },
-  })
-  return { ok: true, userId: user.id }
+  try {
+    const user = await db.user.create({
+      data: { name: input.name, email: input.email, passwordHash, role: 'STAFF' },
+    })
+    return { ok: true, userId: user.id }
+  } catch (e) {
+    // Two requests can both pass the findUnique check above before either
+    // creates the row; the loser hits the DB's unique constraint instead.
+    if ((e as { code?: string }).code === 'P2002') return { ok: false, error: 'EMAIL_TAKEN' }
+    throw e
+  }
 }

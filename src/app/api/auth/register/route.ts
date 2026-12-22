@@ -4,7 +4,13 @@ import { recordAudit } from '@/lib/audit'
 import { registerSchema, registerUser } from '@/lib/register'
 
 export async function POST(request: Request) {
-  const body = await request.json()
+  let body: unknown
+  try {
+    body = await request.json()
+  } catch {
+    return NextResponse.json({ error: 'ข้อมูลไม่ถูกต้อง' }, { status: 400 })
+  }
+
   const parsed = registerSchema.safeParse(body)
 
   if (!parsed.success) {
@@ -20,7 +26,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'อีเมลนี้ถูกใช้สมัครแล้ว' }, { status: 409 })
   }
 
-  await recordAudit({ userId: result.userId, action: 'สมัครสมาชิก' })
+  try {
+    await recordAudit({ userId: result.userId, action: 'สมัครสมาชิก' })
+  } catch (e) {
+    // The user row is already committed — a failed audit write is this
+    // system's problem to investigate, not a reason to fail the signup.
+    console.error('recordAudit failed after registration', e)
+  }
 
   return NextResponse.json({ ok: true }, { status: 201 })
 }
