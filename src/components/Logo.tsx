@@ -1,0 +1,31 @@
+// Server Component only (reads a server-only env var) — render it from a
+// server layout, never import it into a "use client" module's own tree.
+export default function Logo() {
+  const agencyName = process.env.AGENCY_NAME
+
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+        <rect width="38" height="38" rx="12" fill="#2446E8" />
+        <path d="M11 27V13h11M11 20h9" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        <path
+          d="M21 27l8-8M23 18.5h6.5V25"
+          stroke="#FFD45C"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+      <div style={{ display: 'flex', flexDirection: 'column' }}>
+        <span style={{ fontSize: 18, lineHeight: 1.3, fontWeight: 700 }}>
+          คลังความรู้
+          <br />
+          ส่งออก
+        </span>
+        {agencyName ? (
+          <span style={{ fontSize: 13, color: '#4B5768' }}>{agencyName}</span>
+        ) : null}
+      </div>
+    </div>
+  )
+}
