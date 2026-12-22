@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #2446E8;
+  --color-ink: #101828;
+  --color-ink-muted: #4B5768;
+  --color-surface: #F3F5F9;
+  --radius-card: 24px;
+  --radius-control: 14px;
+  --font-sans: "Anuphan", "Tahoma", sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+a {
+  color: #1D3AC4;
+}
+a:hover {
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
