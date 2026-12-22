@@ -6,6 +6,7 @@ Anything left out is listed below.
 ## Contents
 
 - `Add.dc.html`
+- `Develop.dc.html`
 - `History.dc.html`
 - `Main.dc.html`
 - `Publish.dc.html`
