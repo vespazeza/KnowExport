@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client'
 import { PrismaPg } from '@prisma/adapter-pg'
+import bcrypt from 'bcryptjs'
 
 export const TOPIC_NAMES = [
   'ถิ่นกำเนิดสินค้า',
@@ -15,6 +16,19 @@ const prisma = new PrismaClient({ adapter: new PrismaPg(process.env.DATABASE_URL
 export async function runSeed(client: PrismaClient = prisma) {
   for (const name of TOPIC_NAMES) {
     await client.topic.upsert({ where: { name }, update: {}, create: { name } })
+  }
+
+  if (process.env.ADMIN_EMAIL && process.env.ADMIN_SEED_PASSWORD) {
+    await client.user.upsert({
+      where: { email: process.env.ADMIN_EMAIL },
+      update: {},
+      create: {
+        name: 'ผู้ดูแลระบบ',
+        email: process.env.ADMIN_EMAIL,
+        passwordHash: await bcrypt.hash(process.env.ADMIN_SEED_PASSWORD, 10),
+        role: 'ADMIN',
+      },
+    })
   }
 }
 
