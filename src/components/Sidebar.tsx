@@ -1,0 +1,108 @@
+type NavItem = {
+  href: string
+  label: string
+  icon: React.ReactNode
+}
+
+const NAV_ITEMS: NavItem[] = [
+  {
+    href: '/',
+    label: 'คลังข้อมูล',
+    icon: (
+      <path d="M4 5h5v14H4zM9 5h5v14H9zM15.2 6.2l3.9-1 3 13-3.9 1z" />
+    ),
+  },
+  {
+    href: '/add',
+    label: 'เพิ่มข้อมูล',
+    icon: <path d="M12 5v14M5 12h14" />,
+  },
+  {
+    href: '/review',
+    label: 'ตรวจสรุป',
+    icon: (
+      <path d="M9 5H5v15h14V5h-4M9 3h6v4H9zM8.5 13.5l2.5 2.5 4.5-5" />
+    ),
+  },
+  {
+    href: '/publish',
+    label: 'สื่อประชาสัมพันธ์',
+    icon: (
+      <path d="M4 10v4h3l9 4.5v-13L7 10zM7 14l1.5 5.5H11L9.8 15.4M19.5 9.5a4 4 0 0 1 0 5" />
+    ),
+  },
+  {
+    href: '/history',
+    label: 'ประวัติ',
+    icon: (
+      <>
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 7v5l3.5 2" />
+      </>
+    ),
+  },
+]
+
+function isActive(activePath: string, href: string): boolean {
+  if (href === '/') return activePath === '/'
+  return activePath === href || activePath.startsWith(href + '/')
+}
+
+export default function Sidebar({ activePath }: { activePath: string }) {
+  return (
+    <aside
+      style={{
+        flex: '1 1 236px',
+        boxSizing: 'border-box',
+        padding: '28px 16px',
+        background: '#ffffff',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 28,
+      }}
+    >
+      <nav aria-label="เมนูหลัก" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        {NAV_ITEMS.map((item) => {
+          const active = isActive(activePath, item.href)
+          return (
+            <a
+              key={item.href}
+              href={item.href}
+              aria-current={active ? 'page' : undefined}
+              style={{
+                boxSizing: 'border-box',
+                minHeight: 48,
+                padding: '0 14px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 12,
+                borderRadius: 14,
+                fontSize: 16,
+                fontWeight: active ? 600 : 500,
+                textDecoration: 'none',
+                color: active ? '#1D3AC4' : '#36425A',
+                background: active ? '#EDF1FF' : 'transparent',
+              }}
+            >
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                style={{ flex: '0 0 auto' }}
+              >
+                {item.icon}
+              </svg>
+              {item.label}
+            </a>
+          )
+        })}
+      </nav>
+    </aside>
+  )
+}

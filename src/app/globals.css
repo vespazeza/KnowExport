@@ -28,3 +28,10 @@ a:hover {
   outline: 3px solid var(--color-primary);
   outline-offset: 2px;
 }
+
+@media (max-width: 700px) {
+  .pad {
+    padding-left: 18px !important;
+    padding-right: 18px !important;
+  }
+}

@@ -1,0 +1,16 @@
+import { render, screen } from '@testing-library/react'
+import { describe, expect, test } from 'vitest'
+import Sidebar from '@/components/Sidebar'
+
+describe('Sidebar', () => {
+  test.each([
+    ['/', 'คลังข้อมูล'],
+    ['/add', 'เพิ่มข้อมูล'],
+    ['/review/123', 'ตรวจสรุป'],
+    ['/publish/999', 'สื่อประชาสัมพันธ์'],
+    ['/history', 'ประวัติ'],
+  ])('marks %s active on the %s link', (path, label) => {
+    render(<Sidebar activePath={path} />)
+    expect(screen.getByRole('link', { name: label })).toHaveAttribute('aria-current', 'page')
+  })
+})
