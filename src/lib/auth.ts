@@ -3,6 +3,7 @@ import CredentialsProvider from 'next-auth/providers/credentials'
 import bcrypt from 'bcryptjs'
 import type { PrismaClient, Role } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
+import { recordAudit } from '@/lib/audit'
 
 type AuthorizedUser = { id: string; name: string; email: string; role: Role }
 
@@ -50,6 +51,11 @@ export const authOptions: NextAuthOptions = {
         session.user.role = token.role
       }
       return session
+    },
+  },
+  events: {
+    async signIn({ user }) {
+      await recordAudit({ userId: (user as AuthorizedUser).id, action: 'เข้าสู่ระบบ' })
     },
   },
 }
