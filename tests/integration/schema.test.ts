@@ -6,6 +6,7 @@ import { runSeed } from '../../prisma/seed'
 const prisma = new PrismaClient({ adapter: new PrismaPg(process.env.DATABASE_URL!) })
 
 beforeEach(async () => {
+  await prisma.auditLog.deleteMany()
   await prisma.item.deleteMany()
   await prisma.user.deleteMany()
   await prisma.topic.deleteMany()
