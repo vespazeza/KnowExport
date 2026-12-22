@@ -37,3 +37,6 @@ next-env.d.ts
 
 # this plan's scratch workspace (ledger, briefs, review packages)
 .superpowers/
+
+# local-disk object storage driver's files (dev only)
+.data/
