@@ -14,7 +14,7 @@ export default function PagePlaceholder({ title }: { title: string }) {
       }}
     >
       <h1 style={{ margin: 0, fontSize: 36, lineHeight: 1.35, fontWeight: 700 }}>{title}</h1>
-      <p style={{ margin: 0, fontSize: 16, lineHeight: 1.65, color: '#4B5768' }}>จะพัฒนาในระยะถัดไป</p>
+      <p style={{ margin: 0, fontSize: 16, lineHeight: 1.65, color: 'var(--color-ink-muted)' }}>จะพัฒนาในระยะถัดไป</p>
     </main>
   )
 }

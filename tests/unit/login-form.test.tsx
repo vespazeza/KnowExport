@@ -8,14 +8,21 @@ vi.mock('next-auth/react', () => ({
   signIn: vi.fn(),
 }))
 
+const { push, useSearchParamsMock } = vi.hoisted(() => ({
+  push: vi.fn(),
+  useSearchParamsMock: vi.fn(() => new URLSearchParams()),
+}))
+
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ push }),
+  useSearchParams: () => useSearchParamsMock(),
 }))
 
 describe('LoginPage', () => {
   beforeEach(() => {
     vi.mocked(signIn).mockReset()
+    push.mockReset()
+    useSearchParamsMock.mockReturnValue(new URLSearchParams())
   })
 
   test('shows the identical generic error for wrong password and unknown email', async () => {
@@ -30,5 +37,35 @@ describe('LoginPage', () => {
   test('submit is disabled until both fields are filled', () => {
     render(<LoginPage />)
     expect(screen.getByRole('button', { name: 'เข้าสู่ระบบ' })).toBeDisabled()
+  })
+
+  test('redirects to a same-origin callbackUrl on success', async () => {
+    useSearchParamsMock.mockReturnValue(new URLSearchParams('callbackUrl=/history'))
+    vi.mocked(signIn).mockResolvedValueOnce({ error: null, ok: true, status: 200, url: null })
+    render(<LoginPage />)
+    await userEvent.type(screen.getByLabelText('อีเมล'), 'a@x.com')
+    await userEvent.type(screen.getByLabelText('รหัสผ่าน'), 'secret')
+    await userEvent.click(screen.getByRole('button', { name: 'เข้าสู่ระบบ' }))
+    expect(push).toHaveBeenCalledWith('/history')
+  })
+
+  test('refuses an external callbackUrl (open-redirect guard)', async () => {
+    useSearchParamsMock.mockReturnValue(new URLSearchParams('callbackUrl=https://evil.example/'))
+    vi.mocked(signIn).mockResolvedValueOnce({ error: null, ok: true, status: 200, url: null })
+    render(<LoginPage />)
+    await userEvent.type(screen.getByLabelText('อีเมล'), 'a@x.com')
+    await userEvent.type(screen.getByLabelText('รหัสผ่าน'), 'secret')
+    await userEvent.click(screen.getByRole('button', { name: 'เข้าสู่ระบบ' }))
+    expect(push).toHaveBeenCalledWith('/')
+  })
+
+  test('refuses a protocol-relative callbackUrl (//evil.example)', async () => {
+    useSearchParamsMock.mockReturnValue(new URLSearchParams('callbackUrl=//evil.example'))
+    vi.mocked(signIn).mockResolvedValueOnce({ error: null, ok: true, status: 200, url: null })
+    render(<LoginPage />)
+    await userEvent.type(screen.getByLabelText('อีเมล'), 'a@x.com')
+    await userEvent.type(screen.getByLabelText('รหัสผ่าน'), 'secret')
+    await userEvent.click(screen.getByRole('button', { name: 'เข้าสู่ระบบ' }))
+    expect(push).toHaveBeenCalledWith('/')
   })
 })

@@ -41,13 +41,23 @@ services:
     restart: unless-stopped
     env_file:
       - .env
+    environment:
+      # Override the host-oriented values .env ships for local `npm run dev`
+      # (localhost:5544/9100) — inside this container, the other services
+      # are reachable by their service name on the compose network instead.
+      DATABASE_URL: postgresql://know_export:know_export@db:5432/know_export
+      S3_ENDPOINT: http://minio:9000
     ports:
       - "3100:3000"
     depends_on:
       db:
         condition: service_healthy
+      # Not phase-gated on MinIO's health: no Phase 1 code path touches
+      # object storage yet, so requiring it healthy only adds a false
+      # dependency (and this app couldn't start at all while a registry
+      # pull of the minio image was failing in dev).
       minio:
-        condition: service_healthy
+        condition: service_started
 
   # Reverse proxy for a real deployment. Not started by default in dev
   # (`docker compose up`); bring it up with `--profile prod`. DOMAIN is an

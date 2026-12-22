@@ -2,7 +2,10 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { getToken } from 'next-auth/jwt'
 
 export const isProtectedPath = (pathname: string): boolean =>
-  pathname !== '/login' && !pathname.startsWith('/login/') && !pathname.startsWith('/api/auth')
+  pathname !== '/login' &&
+  !pathname.startsWith('/login/') &&
+  pathname !== '/api/auth' &&
+  !pathname.startsWith('/api/auth/')
 
 export const config = {
   matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],

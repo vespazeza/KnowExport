@@ -12,7 +12,9 @@ describe('isProtectedPath', () => {
 
   test('excludes login and NextAuth API routes only', () => {
     expect(isProtectedPath('/login')).toBe(false)
+    expect(isProtectedPath('/api/auth')).toBe(false)
     expect(isProtectedPath('/api/auth/signin')).toBe(false)
     expect(isProtectedPath('/loginless')).toBe(true) // prefix match must not over-exclude
+    expect(isProtectedPath('/api/authors')).toBe(true) // same bug, under /api/auth
   })
 })

@@ -6,7 +6,7 @@ export default function Logo() {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
       <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true">
-        <rect width="38" height="38" rx="12" fill="#2446E8" />
+        <rect width="38" height="38" rx="12" fill="var(--color-primary)" />
         <path d="M11 27V13h11M11 20h9" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
         <path
           d="M21 27l8-8M23 18.5h6.5V25"
@@ -23,7 +23,7 @@ export default function Logo() {
           ส่งออก
         </span>
         {agencyName ? (
-          <span style={{ fontSize: 13, color: '#4B5768' }}>{agencyName}</span>
+          <span style={{ fontSize: 13, color: 'var(--color-ink-muted)' }}>{agencyName}</span>
         ) : null}
       </div>
     </div>

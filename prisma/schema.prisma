@@ -84,6 +84,10 @@ model Item {
   files    FileAsset[]
   summaries Summary[]
   media    Media[]
+
+  @@index([topicId])
+  @@index([createdById])
+  @@index([status, createdAt])
 }
 
 model FileAsset {
@@ -97,6 +101,8 @@ model FileAsset {
   sha256        String
   extractedText String?
   createdAt     DateTime @default(now())
+
+  @@index([itemId])
 }
 
 model Summary {
@@ -109,6 +115,8 @@ model Summary {
   createdAt DateTime @default(now())
 
   points SummaryPoint[]
+
+  @@index([itemId])
 }
 
 model SummaryPoint {
@@ -122,6 +130,8 @@ model SummaryPoint {
   verifiedById String?
   verifiedBy   User?     @relation("SummaryPointVerifiedBy", fields: [verifiedById], references: [id])
   verifiedAt   DateTime?
+
+  @@index([summaryId])
 }
 
 model Media {
@@ -134,6 +144,8 @@ model Media {
   publishedById String?
   publishedBy   User?     @relation("MediaPublishedBy", fields: [publishedById], references: [id])
   publishedAt   DateTime?
+
+  @@index([itemId])
 }
 
 // Insert-only: no application code may update or delete a row here.
@@ -145,4 +157,7 @@ model AuditLog {
   itemId    String?
   detail    Json?
   createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([itemId])
 }

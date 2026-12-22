@@ -13,4 +13,9 @@ describe('Sidebar', () => {
     render(<Sidebar activePath={path} />)
     expect(screen.getByRole('link', { name: label })).toHaveAttribute('aria-current', 'page')
   })
+
+  test('renders a provided logo above the nav links', () => {
+    render(<Sidebar activePath="/" logo={<div data-testid="logo-slot">logo</div>} />)
+    expect(screen.getByTestId('logo-slot')).toBeInTheDocument()
+  })
 })

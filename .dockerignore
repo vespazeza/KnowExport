@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+.superpowers
+design
+docs
+test-results
+playwright-report
+.env
+.env.local
+.env*.local
+*.log

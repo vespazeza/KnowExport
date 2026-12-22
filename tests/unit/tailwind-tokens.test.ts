@@ -20,4 +20,11 @@ describe('design tokens', () => {
   test('font family is Anuphan with the design fallback stack', () => {
     expect(css).toMatch(/--font-sans:\s*["']?Anuphan["']?,\s*["']?Tahoma["']?,\s*sans-serif/i)
   })
+
+  test('first-party components actually reference the tokens, not just declare them', () => {
+    const logo = readFileSync(resolve(__dirname, '../../src/components/Logo.tsx'), 'utf8')
+    const sidebar = readFileSync(resolve(__dirname, '../../src/components/Sidebar.tsx'), 'utf8')
+    expect(logo).toContain('var(--color-primary)')
+    expect(sidebar).toContain('var(--radius-control)')
+  })
 })

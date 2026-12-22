@@ -10,14 +10,23 @@ const inputStyle: React.CSSProperties = {
   minHeight: 48,
   padding: '10px 14px',
   border: '1px solid #7D889B',
-  borderRadius: 14,
+  borderRadius: 'var(--radius-control)',
   background: '#ffffff',
-  color: '#101828',
+  color: 'var(--color-ink)',
   fontFamily: 'Anuphan, Tahoma, sans-serif',
   fontSize: 16,
 }
 
 const GENERIC_ERROR = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง'
+
+// Only a same-origin relative path is a safe redirect target; anything
+// else (an absolute URL, or a protocol-relative "//host" that the browser
+// still treats as absolute) could send a user who just typed valid
+// credentials to an attacker-controlled page.
+function safeCallbackUrl(raw: string | null): string {
+  if (raw && raw.startsWith('/') && !raw.startsWith('//')) return raw
+  return '/'
+}
 
 export default function LoginPage() {
   return (
@@ -52,7 +61,7 @@ function LoginForm() {
       return
     }
 
-    router.push(searchParams.get('callbackUrl') ?? '/')
+    router.push(safeCallbackUrl(searchParams.get('callbackUrl')))
   }
 
   return (
@@ -101,13 +110,13 @@ function LoginForm() {
           minHeight: 48,
           padding: '8px 20px',
           border: 0,
-          borderRadius: 14,
+          borderRadius: 'var(--radius-control)',
           fontFamily: 'Anuphan, Tahoma, sans-serif',
           fontSize: 16,
           fontWeight: 600,
           cursor: canSubmit ? 'pointer' : 'not-allowed',
-          background: canSubmit ? '#2446E8' : '#E4E8F0',
-          color: canSubmit ? '#ffffff' : '#4B5768',
+          background: canSubmit ? 'var(--color-primary)' : '#E4E8F0',
+          color: canSubmit ? '#ffffff' : 'var(--color-ink-muted)',
         }}
       >
         เข้าสู่ระบบ

@@ -48,7 +48,15 @@ function isActive(activePath: string, href: string): boolean {
   return activePath === href || activePath.startsWith(href + '/')
 }
 
-export default function Sidebar({ activePath }: { activePath: string }) {
+export default function Sidebar({
+  activePath,
+  logo,
+  footer,
+}: {
+  activePath: string
+  logo?: React.ReactNode
+  footer?: React.ReactNode
+}) {
   return (
     <aside
       style={{
@@ -61,6 +69,7 @@ export default function Sidebar({ activePath }: { activePath: string }) {
         gap: 28,
       }}
     >
+      {logo ? <div style={{ padding: '0 10px' }}>{logo}</div> : null}
       <nav aria-label="เมนูหลัก" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         {NAV_ITEMS.map((item) => {
           const active = isActive(activePath, item.href)
@@ -76,7 +85,7 @@ export default function Sidebar({ activePath }: { activePath: string }) {
                 display: 'flex',
                 alignItems: 'center',
                 gap: 12,
-                borderRadius: 14,
+                borderRadius: 'var(--radius-control)',
                 fontSize: 16,
                 fontWeight: active ? 600 : 500,
                 textDecoration: 'none',
@@ -103,6 +112,7 @@ export default function Sidebar({ activePath }: { activePath: string }) {
           )
         })}
       </nav>
+      {footer ? <div style={{ marginTop: 'auto' }}>{footer}</div> : null}
     </aside>
   )
 }
