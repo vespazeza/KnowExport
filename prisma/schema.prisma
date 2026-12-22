@@ -1,0 +1,148 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  STAFF
+  REVIEWER
+  ADMIN
+}
+
+enum ItemType {
+  LINK
+  PDF
+  WORD
+  EXCEL
+}
+
+enum ItemStatus {
+  PENDING_ANALYSIS
+  PENDING_REVIEW
+  REVIEWED
+  PUBLISHED
+  LINK_SAVED
+}
+
+enum MediaKind {
+  CARD
+  QA
+  LINE
+  FACEBOOK
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  createdItems    Item[]         @relation("ItemCreatedBy")
+  verifiedPoints  SummaryPoint[] @relation("SummaryPointVerifiedBy")
+  publishedMedia  Media[]        @relation("MediaPublishedBy")
+  auditLogs       AuditLog[]
+}
+
+model Topic {
+  id    String @id @default(cuid())
+  name  String @unique
+  items Item[]
+}
+
+// One row per พ.ศ. year; reg_no generation (phase 2) increments this inside a transaction.
+model RegNoCounter {
+  year Int @id
+  seq  Int @default(0)
+}
+
+model Item {
+  id               String      @id @default(cuid())
+  regNo            String      @unique
+  type             ItemType
+  title            String
+  url              String?
+  agency           String?
+  topicId          String
+  topic            Topic       @relation(fields: [topicId], references: [id])
+  announcedAt      DateTime?
+  effectiveFrom    DateTime?
+  effectiveTo      DateTime?
+  replacesItemId   String?     @unique
+  replaces         Item?       @relation("ItemReplaces", fields: [replacesItemId], references: [id])
+  replacedBy       Item?       @relation("ItemReplaces")
+  status           ItemStatus
+  createdById      String
+  createdBy        User        @relation("ItemCreatedBy", fields: [createdById], references: [id])
+  createdAt        DateTime    @default(now())
+
+  files    FileAsset[]
+  summaries Summary[]
+  media    Media[]
+}
+
+model FileAsset {
+  id            String   @id @default(cuid())
+  itemId        String
+  item          Item     @relation(fields: [itemId], references: [id])
+  storageKey    String
+  filename      String
+  mime          String
+  size          Int
+  sha256        String
+  extractedText String?
+  createdAt     DateTime @default(now())
+}
+
+model Summary {
+  id        String   @id @default(cuid())
+  itemId    String
+  item      Item     @relation(fields: [itemId], references: [id])
+  shortText String
+  notFound  String[]
+  model     String
+  createdAt DateTime @default(now())
+
+  points SummaryPoint[]
+}
+
+model SummaryPoint {
+  id           String    @id @default(cuid())
+  summaryId    String
+  summary      Summary   @relation(fields: [summaryId], references: [id])
+  heading      String
+  text         String
+  clauseRef    String
+  sourceQuote  String
+  verifiedById String?
+  verifiedBy   User?     @relation("SummaryPointVerifiedBy", fields: [verifiedById], references: [id])
+  verifiedAt   DateTime?
+}
+
+model Media {
+  id            String    @id @default(cuid())
+  itemId        String
+  item          Item      @relation(fields: [itemId], references: [id])
+  kind          MediaKind
+  content       String
+  clauseRefs    String[]
+  publishedById String?
+  publishedBy   User?     @relation("MediaPublishedBy", fields: [publishedById], references: [id])
+  publishedAt   DateTime?
+}
+
+// Insert-only: no application code may update or delete a row here.
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  action    String
+  itemId    String?
+  detail    Json?
+  createdAt DateTime @default(now())
+}
