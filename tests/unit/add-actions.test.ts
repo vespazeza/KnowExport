@@ -1,14 +1,12 @@
 import { beforeEach, describe, expect, test } from 'vitest'
 import { prisma } from '@/lib/prisma'
 import { runSeed } from '../../prisma/seed'
+import { resetDb } from '../helpers/reset-db'
 import { createLinkItem } from '@/lib/items'
 import { checkLinks, submitAdd } from '@/app/(app)/add/actions'
 
 beforeEach(async () => {
-  await prisma.auditLog.deleteMany()
-  await prisma.item.deleteMany()
-  await prisma.user.deleteMany()
-  await prisma.topic.deleteMany()
+  await resetDb(prisma)
   await runSeed(prisma)
 })
 

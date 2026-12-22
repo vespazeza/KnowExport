@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { loginAsAdmin } from './helpers'
 
 test('unauthenticated visits to any protected path redirect to /login', async ({ page }) => {
   await page.goto('/review/999')
@@ -6,9 +7,6 @@ test('unauthenticated visits to any protected path redirect to /login', async ({
 })
 
 test('logging in with the seeded admin reaches the shell', async ({ page }) => {
-  await page.goto('/login')
-  await page.getByLabel('อีเมล').fill(process.env.ADMIN_EMAIL!)
-  await page.getByLabel('รหัสผ่าน').fill(process.env.ADMIN_SEED_PASSWORD!)
-  await page.getByRole('button', { name: 'เข้าสู่ระบบ' }).click()
-  await expect(page.getByRole('heading', { name: 'คลังข้อมูล' })).toBeVisible()
+  await loginAsAdmin(page)
+  await expect(page.getByRole('heading', { name: 'วันนี้ค้นเรื่องส่งออกอะไรดี' })).toBeVisible()
 })
