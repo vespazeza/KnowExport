@@ -121,6 +121,10 @@ function LoginForm() {
       >
         เข้าสู่ระบบ
       </button>
+
+      <a href="/register" style={{ fontSize: 15, color: 'var(--color-primary)' }}>
+        ยังไม่มีบัญชี? สมัครสมาชิก
+      </a>
     </form>
   )
 }
