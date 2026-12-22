@@ -68,4 +68,44 @@ describe('LoginPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'เข้าสู่ระบบ' }))
     expect(push).toHaveBeenCalledWith('/')
   })
+
+  test('pre-fills the email from localStorage when previously remembered', () => {
+    localStorage.setItem('knowexport:rememberedEmail', 'remembered@x.com')
+    render(<LoginPage />)
+    expect(screen.getByLabelText('อีเมล')).toHaveValue('remembered@x.com')
+    expect(screen.getByLabelText('จำอีเมลไว้ในเครื่องนี้')).toBeChecked()
+    localStorage.clear()
+  })
+
+  test('remembers the email in localStorage on successful login when checked', async () => {
+    vi.mocked(signIn).mockResolvedValueOnce({ error: null, ok: true, status: 200, url: null })
+    render(<LoginPage />)
+    await userEvent.type(screen.getByLabelText('อีเมล'), 'a@x.com')
+    await userEvent.type(screen.getByLabelText('รหัสผ่าน'), 'secret')
+    await userEvent.click(screen.getByLabelText('จำอีเมลไว้ในเครื่องนี้'))
+    await userEvent.click(screen.getByRole('button', { name: 'เข้าสู่ระบบ' }))
+    expect(localStorage.getItem('knowexport:rememberedEmail')).toBe('a@x.com')
+    localStorage.clear()
+  })
+
+  test('clears any remembered email on successful login when left unchecked', async () => {
+    localStorage.setItem('knowexport:rememberedEmail', 'old@x.com')
+    vi.mocked(signIn).mockResolvedValueOnce({ error: null, ok: true, status: 200, url: null })
+    render(<LoginPage />)
+    await userEvent.clear(screen.getByLabelText('อีเมล'))
+    await userEvent.type(screen.getByLabelText('อีเมล'), 'a@x.com')
+    await userEvent.type(screen.getByLabelText('รหัสผ่าน'), 'secret')
+    await userEvent.click(screen.getByLabelText('จำอีเมลไว้ในเครื่องนี้')) // uncheck the pre-filled "remembered" state
+    await userEvent.click(screen.getByRole('button', { name: 'เข้าสู่ระบบ' }))
+    expect(localStorage.getItem('knowexport:rememberedEmail')).toBeNull()
+  })
+
+  test('still renders the form when localStorage access throws', () => {
+    const spy = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    expect(() => render(<LoginPage />)).not.toThrow()
+    expect(screen.getByLabelText('อีเมล')).toHaveValue('')
+    spy.mockRestore()
+  })
 })
