@@ -20,4 +20,18 @@ describe('LocalDiskStorage', () => {
     const url = await storage.getSignedUrl('a/b.txt', 60)
     expect(url).toMatch(/^\/api\/files\/a\/b\.txt\?exp=\d+&sig=[0-9a-f]+$/)
   })
+
+  test('refuses a key that escapes the storage root on write', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'know-export-'))
+    const storage = new LocalDiskStorage(dir)
+    await expect(
+      storage.putObject('items/abc/../../../../evil.pdf', Buffer.from('bad'), 'application/pdf')
+    ).rejects.toThrow(/escapes the storage root/)
+  })
+
+  test('refuses a key that escapes the storage root on read', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'know-export-'))
+    const storage = new LocalDiskStorage(dir)
+    await expect(storage.getObject('../../../../etc/passwd')).rejects.toThrow(/escapes the storage root/)
+  })
 })

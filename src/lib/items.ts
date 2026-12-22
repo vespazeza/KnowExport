@@ -7,6 +7,8 @@ import { getStorage } from '@/lib/storage'
 
 export class InvalidReplacesError extends Error {}
 
+const STORAGE_EXTENSION: Record<ItemType, string> = { PDF: 'pdf', WORD: 'docx', EXCEL: 'xlsx', LINK: '' }
+
 export type ItemRow = Item & { topic: { id: string; name: string } }
 
 export function normalizeUrl(raw: string): string | null {
@@ -82,7 +84,13 @@ export async function createFileItem(
   const replacesItemId = await resolveReplacesItemId(input.replacesRegNo)
 
   const sha256 = createHash('sha256').update(input.file.buffer).digest('hex')
-  const storageKey = `items/${sha256}/${input.file.filename}`
+  // Server-derived key only — never the user-supplied filename. A
+  // multipart `filename` is attacker-controlled (browsers never send
+  // paths, but a direct call to the Server Action can), and this storage
+  // key becomes a filesystem path in the local driver. The human filename
+  // is preserved separately on FileAsset.filename for display/download.
+  const extension = STORAGE_EXTENSION[input.file.itemType]
+  const storageKey = `items/${sha256}${extension ? `.${extension}` : ''}`
   await getStorage().putObject(storageKey, input.file.buffer, input.file.mime)
 
   const item = await prisma.$transaction(async (tx) => {

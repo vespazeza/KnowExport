@@ -74,7 +74,7 @@ export default function AddForm({ topics }: { topics: { id: string; name: string
 
   useEffect(() => {
     const handle = setTimeout(() => {
-      checkLinks(links).then(setFound)
+      checkLinks(links).then(setFound).catch(() => {})
     }, 300)
     return () => clearTimeout(handle)
   }, [links])
@@ -100,23 +100,27 @@ export default function AddForm({ topics }: { topics: { id: string; name: string
     setSubmitting(true)
     setError('')
 
-    const formData = new FormData()
-    formData.set('links', links)
-    formData.set('topicId', topicId)
-    formData.set('agency', agency)
-    formData.set('announcedAt', announcedAt)
-    formData.set('replacesRegNo', replacesRegNo)
-    for (const file of files) formData.append('files', file)
+    try {
+      const formData = new FormData()
+      formData.set('links', links)
+      formData.set('topicId', topicId)
+      formData.set('agency', agency)
+      formData.set('announcedAt', announcedAt)
+      formData.set('replacesRegNo', replacesRegNo)
+      for (const file of files) formData.append('files', file)
 
-    const result = await submitAdd(formData)
-    setSubmitting(false)
+      const result = await submitAdd(formData)
+      if (!result.ok) {
+        setError(result.error)
+        return
+      }
 
-    if (!result.ok) {
-      setError(result.error)
-      return
+      startTransition(() => router.push('/'))
+    } catch {
+      setError('เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง')
+    } finally {
+      setSubmitting(false)
     }
-
-    startTransition(() => router.push('/'))
   }
 
   const okLinkCount = found.filter((l) => l.ok).length

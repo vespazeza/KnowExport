@@ -77,16 +77,38 @@ export default function LibraryView({
   const [state, setState] = useState<FilterState>({ q: '', topicId: '', type: '', status: '' })
   const [rows, setRows] = useState(initialRows)
   const [total, setTotal] = useState(initialTotal)
+  const [page, setPage] = useState(1)
+  const [loadError, setLoadError] = useState('')
+
+  // Reset to page 1 whenever the filters change. Done during render (the
+  // pattern React recommends for "adjust state when inputs change") rather
+  // than in an effect, so the fetch effect below never runs a stale page.
+  const filterKey = JSON.stringify(state)
+  const [lastFilterKey, setLastFilterKey] = useState(filterKey)
+  if (filterKey !== lastFilterKey) {
+    setLastFilterKey(filterKey)
+    setPage(1)
+  }
 
   useEffect(() => {
+    let cancelled = false
     const handle = setTimeout(() => {
-      searchItemsAction(buildFilters(state)).then(({ rows, total }) => {
-        setRows(rows)
-        setTotal(total)
-      })
+      searchItemsAction({ ...buildFilters(state), page })
+        .then(({ rows: newRows, total: newTotal }) => {
+          if (cancelled) return
+          setLoadError('')
+          setRows((prev) => (page === 1 ? newRows : [...prev, ...newRows]))
+          setTotal(newTotal)
+        })
+        .catch(() => {
+          if (!cancelled) setLoadError('โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่')
+        })
     }, 300)
-    return () => clearTimeout(handle)
-  }, [state])
+    return () => {
+      cancelled = true
+      clearTimeout(handle)
+    }
+  }, [state, page])
 
   const clearFilters = () => setState({ q: '', topicId: '', type: '', status: '' })
 
@@ -168,6 +190,12 @@ export default function LibraryView({
           เพิ่มลิงก์หรือไฟล์
         </a>
       </div>
+
+      {loadError ? (
+        <p role="alert" style={{ margin: 0, fontSize: 15, fontWeight: 600, color: '#9B2412' }}>
+          {loadError}
+        </p>
+      ) : null}
 
       {pendingReview || pendingAnalysis || latestMedia ? (
         <section
@@ -477,6 +505,28 @@ export default function LibraryView({
                   })}
                 </tbody>
               </table>
+              {rows.length < total ? (
+                <div style={{ display: 'flex', justifyContent: 'center', padding: '18px 0 6px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setPage((p) => p + 1)}
+                    style={{
+                      minHeight: 44,
+                      padding: '0 20px',
+                      border: 0,
+                      borderRadius: 'var(--radius-control)',
+                      fontFamily: 'Anuphan, Tahoma, sans-serif',
+                      fontSize: 15,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      background: '#E6EAF3',
+                      color: 'var(--color-ink)',
+                    }}
+                  >
+                    โหลดเพิ่ม
+                  </button>
+                </div>
+              ) : null}
             </div>
           ) : (
             <div

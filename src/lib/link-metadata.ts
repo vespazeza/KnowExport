@@ -2,6 +2,7 @@ import { assertPublicHost } from '@/lib/url-safety'
 
 const MAX_BODY_BYTES = 64 * 1024
 const MAX_REDIRECTS = 5
+const FETCH_TIMEOUT_MS = 5000
 
 const NAMED_ENTITIES: Record<string, string> = {
   amp: '&',
@@ -36,7 +37,7 @@ async function fetchChecked(url: URL): Promise<Response> {
     throw new Error(`unsupported protocol: ${url.protocol}`)
   }
   await assertPublicHost(url.hostname)
-  return fetch(url, { redirect: 'manual' })
+  return fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) })
 }
 
 export async function fetchLinkTitle(rawUrl: string): Promise<string | null> {

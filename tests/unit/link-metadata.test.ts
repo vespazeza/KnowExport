@@ -28,6 +28,18 @@ describe('fetchLinkTitle', () => {
     expect(await fetchLinkTitle('https://example.com')).toBeNull()
   })
 
+  test('bounds each fetch with a timeout signal, so a hanging server cannot stall the request forever', async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      redirected: false,
+      url: 'https://example.com/',
+      text: () => Promise.resolve('<title>t</title>'),
+    })
+    vi.stubGlobal('fetch', mockFetch)
+    await fetchLinkTitle('https://example.com')
+    expect(mockFetch).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ signal: expect.any(AbortSignal) }))
+  })
+
   test('returns null when a public-looking URL redirects to an internal address', async () => {
     // First hop: example.com (public) responds with a redirect to a private target.
     // If the implementation ever lets the platform `fetch` auto-follow redirects,

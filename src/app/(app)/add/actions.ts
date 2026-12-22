@@ -1,8 +1,10 @@
 'use server'
 
+import { Prisma, type ItemType } from '@prisma/client'
 import { getServerSession } from 'next-auth'
 import { revalidatePath } from 'next/cache'
 import { authOptions } from '@/lib/auth'
+import { prisma } from '@/lib/prisma'
 import { detectFileType } from '@/lib/file-validation'
 import { fetchLinkTitle } from '@/lib/link-metadata'
 import {
@@ -12,6 +14,8 @@ import {
   findItemByNormalizedUrl,
   normalizeUrl,
 } from '@/lib/items'
+
+const MAX_FILE_BYTES = 50 * 1024 * 1024
 
 export type LinkCheckResult = { host: string; ok: boolean; note: string }
 
@@ -55,16 +59,41 @@ export async function submitAdd(formData: FormData): Promise<SubmitAddResult> {
     return { ok: false, error: 'กรุณาใส่ลิงก์หรือไฟล์อย่างน้อยหนึ่งรายการ' }
   }
 
+  // Server-side cap: the client pre-filters by size too, but a direct call
+  // to this action bypasses that, and the spec's 50MB limit is a hard rule.
+  const oversized = files.find((f) => f.size > MAX_FILE_BYTES)
+  if (oversized) {
+    return { ok: false, error: `ไฟล์ "${oversized.name}" มีขนาดเกิน 50 MB` }
+  }
+
   const session = await getServerSession(authOptions)
   if (!session?.user?.id) {
     return { ok: false, error: 'กรุณาเข้าสู่ระบบใหม่' }
   }
 
   const topicId = formData.get('topicId') as string
+  const topic = await prisma.topic.findUnique({ where: { id: topicId } })
+  if (!topic) {
+    return { ok: false, error: 'ไม่พบหัวข้อที่เลือก กรุณาเลือกใหม่' }
+  }
+
   const agency = (formData.get('agency') as string | null) || undefined
   const announcedAtRaw = formData.get('announcedAt') as string | null
   const announcedAt = announcedAtRaw ? new Date(announcedAtRaw) : undefined
   const replacesRegNo = (formData.get('replacesRegNo') as string | null) || undefined
+
+  // Validate every attached file's real content before creating anything —
+  // one bad file must not leave earlier links/files in this same
+  // submission already committed to the database.
+  const validatedFiles: { file: File; buffer: Buffer; itemType: ItemType; mime: string }[] = []
+  for (const file of files) {
+    const buffer = Buffer.from(await file.arrayBuffer())
+    const detected = await detectFileType(buffer)
+    if (!detected) {
+      return { ok: false, error: `ไฟล์ "${file.name}" ไม่ใช่ชนิดที่รองรับ (PDF, Word, Excel)` }
+    }
+    validatedFiles.push({ file, buffer, itemType: detected.itemType, mime: detected.mime })
+  }
 
   const shared = {
     topicId,
@@ -80,21 +109,19 @@ export async function submitAdd(formData: FormData): Promise<SubmitAddResult> {
       await createLinkItem({ ...shared, url, title })
     }
 
-    for (const file of files) {
-      const buffer = Buffer.from(await file.arrayBuffer())
-      const detected = await detectFileType(buffer)
-      if (!detected) {
-        return { ok: false, error: `ไฟล์ "${file.name}" ไม่ใช่ชนิดที่รองรับ (PDF, Word, Excel)` }
-      }
+    for (const { file, buffer, itemType, mime } of validatedFiles) {
       await createFileItem({
         ...shared,
         title: file.name.replace(/\.[^.]+$/, ''),
-        file: { buffer, filename: file.name, itemType: detected.itemType, mime: detected.mime },
+        file: { buffer, filename: file.name, itemType, mime },
       })
     }
   } catch (error) {
     if (error instanceof InvalidReplacesError) {
       return { ok: false, error: 'ไม่พบเลขทะเบียนฉบับเดิมที่ระบุ' }
+    }
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      return { ok: false, error: 'ฉบับเดิมที่ระบุถูกแทนไปแล้ว ไม่สามารถแทนซ้ำได้' }
     }
     throw error
   }

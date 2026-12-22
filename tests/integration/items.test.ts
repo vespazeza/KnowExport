@@ -4,6 +4,7 @@ import { runSeed } from '../../prisma/seed'
 import { resetDb } from '../helpers/reset-db'
 import {
   InvalidReplacesError,
+  createFileItem,
   createLinkItem,
   findItemByNormalizedUrl,
   normalizeUrl,
@@ -43,6 +44,29 @@ describe('createLinkItem / findItemByNormalizedUrl', () => {
         replacesRegNo: 'KB-0000-9999',
       })
     ).rejects.toThrow(InvalidReplacesError)
+  })
+})
+
+describe('createFileItem', () => {
+  test('never lets an attacker-controlled filename reach the storage key (path traversal)', async () => {
+    const topic = await prisma.topic.findFirstOrThrow()
+    const user = await prisma.user.findFirstOrThrow()
+    const item = await createFileItem({
+      title: 't',
+      topicId: topic.id,
+      createdById: user.id,
+      file: {
+        buffer: Buffer.from('%PDF-1.4 fake pdf content'),
+        filename: '../../../../../../evil.pdf',
+        itemType: 'PDF',
+        mime: 'application/pdf',
+      },
+    })
+    const fileAsset = await prisma.fileAsset.findFirstOrThrow({ where: { itemId: item.id } })
+    expect(fileAsset.storageKey).not.toContain('..')
+    expect(fileAsset.storageKey).not.toContain('evil.pdf')
+    // the human filename is still preserved for display/download purposes
+    expect(fileAsset.filename).toBe('../../../../../../evil.pdf')
   })
 })
 

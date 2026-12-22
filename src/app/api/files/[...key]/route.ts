@@ -3,9 +3,10 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { getStorage } from '@/lib/storage'
 import { prisma } from '@/lib/prisma'
+import { getFileSigningSecret } from '@/lib/file-signing'
 
 function expectedSignature(key: string, exp: string): string {
-  return createHmac('sha256', process.env.FILE_SIGNING_SECRET ?? '')
+  return createHmac('sha256', getFileSigningSecret())
     .update(`${key}:${exp}`)
     .digest('hex')
 }
