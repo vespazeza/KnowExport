@@ -10,43 +10,68 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&amp;display=swap">
 <style>
 body{margin:0;background:#F3F5F9}
 a{color:#1D3AC4}a:hover{color:#101828}
 :focus-visible{outline:3px solid #2446E8;outline-offset:2px}
+.side :focus-visible{outline-color:#FFD45C}
+.side nav a{transition:background-color .2s,color .2s,transform .2s}
+.side nav a:hover{transform:translateX(4px)}
+.side nav a:not([aria-current]):hover{background:#22307A!important;color:#ffffff!important}
+.side nav a svg{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.side nav a:hover svg{transform:rotate(-10deg) scale(1.15)}
+main a,main button{transition:transform .2s,background-color .2s,color .2s}
+main a:hover,main button:not(:disabled):hover{transform:translateY(-2px)}
+main a:active,main button:not(:disabled):active{transform:scale(.97)}
+label[for=files]{transition:background-color .2s,border-color .2s}
+label[for=files] svg{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+label[for=files]:hover svg{transform:translateY(-4px) scale(1.15)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+main>*{animation:rise .5s ease-out both}
+main>:nth-child(2){animation-delay:.08s}main>:nth-child(3){animation-delay:.16s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .t{border-collapse:separate;border-spacing:0;overflow:clip}
 .t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0!important}
+main>:first-child{position:relative;overflow:hidden;box-sizing:border-box;min-height:240px;padding:44px 40px;border-radius:32px;background:#111C4E;color:#ffffff;justify-content:flex-end}
+main>:first-child :is(h1,p,a,button,label,select){position:relative;z-index:1}
+main>:first-child p{color:#D5DDFB!important}
+main>:first-child :focus-visible{outline-color:#FFD45C}
+@keyframes route{to{stroke-dashoffset:-120}}
+.route{animation:route 6s linear infinite}
+@media (prefers-reduced-motion:reduce){.route{animation:none!important}}
+@media (max-width:700px){main>:first-child{padding:32px 22px}}
 @media (max-width:700px){.pad{padding-left:18px!important;padding-right:18px!important}}
 </style>
 </helmet>
-<div style="min-height: 100vh; background: #F3F5F9; color: #101828; font-family: Anuphan,Tahoma,sans-serif; font-size: 16px; line-height: 1.6">
+<div style="min-height: 100vh; background: #F3F5F9; color: #101828; font-family: Sarabun,Tahoma,sans-serif; font-size: 16px; line-height: 1.6">
 <div style="min-height: 100vh; display: flex; flex-wrap: wrap; align-items: stretch">
-<aside style="flex: 1 1 236px; box-sizing: border-box; padding: 28px 16px; background: #ffffff; display: flex; flex-direction: column; gap: 28px">
+<aside class="side" style="flex: 1 1 236px; box-sizing: border-box; padding: 28px 16px; background: #0B1336; color: #ffffff; display: flex; flex-direction: column; gap: 28px">
 <div style="padding: 0 10px; display: flex; align-items: center; gap: 12px">
 <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true"><rect width="38" height="38" rx="12" fill="#2446E8"></rect><path d="M11 27V13h11M11 20h9" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><path d="M21 27l8-8M23 18.500h6.500V25" stroke="#FFD45C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 <span style="font-size: 18px; line-height: 1.3; font-weight: 700">คลังความรู้<br>ส่งออก</span>
 </div>
 <nav aria-label="เมนูหลัก" style="display: flex; flex-direction: column; gap: 4px">
-<a href="Main.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none; color: #36425A; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M4 5h5v14H4zM9 5h5v14H9zM15.2 6.2l3.9-1 3 13-3.9 1z"></path></svg>คลังข้อมูล</a>
-<a href="Add.dc.html" aria-current="page" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 600; text-decoration: none; color: #1D3AC4; background: #EDF1FF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M12 5v14M5 12h14"></path></svg>เพิ่มข้อมูล</a>
-<a href="Review.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none; color: #36425A; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M9 5H5v15h14V5h-4M9 3h6v4H9zM8.5 13.5l2.5 2.5 4.5-5"></path></svg>ตรวจสรุป</a>
-<a href="Develop.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none; color: #36425A; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"></path></svg>สิ่งที่ต้องพัฒนา</a>
-<a href="Publish.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none; color: #36425A; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M4 10v4h3l9 4.5v-13L7 10zM7 14l1.5 5.5H11L9.8 15.4M19.5 9.5a4 4 0 0 1 0 5"></path></svg>สื่อประชาสัมพันธ์</a>
-<a href="History.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none; color: #36425A; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7v5l3.5 2"></path></svg>ประวัติ</a>
+<a href="Main.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none; color: #C9D2F5; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M4 5h5v14H4zM9 5h5v14H9zM15.2 6.2l3.9-1 3 13-3.9 1z"></path></svg>คลังข้อมูล</a>
+<a href="Add.dc.html" aria-current="page" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 600; text-decoration: none; color: #101828; background: #FFD45C"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M12 5v14M5 12h14"></path></svg>เพิ่มข้อมูล</a>
+<a href="Review.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none; color: #C9D2F5; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M9 5H5v15h14V5h-4M9 3h6v4H9zM8.5 13.5l2.5 2.5 4.5-5"></path></svg>ตรวจสรุป</a>
+<a href="Develop.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none; color: #C9D2F5; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"></path></svg>สิ่งที่ต้องพัฒนา</a>
+<a href="Publish.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none; color: #C9D2F5; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M4 10v4h3l9 4.5v-13L7 10zM7 14l1.5 5.5H11L9.8 15.4M19.5 9.5a4 4 0 0 1 0 5"></path></svg>สื่อประชาสัมพันธ์</a>
+<a href="History.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none; color: #C9D2F5; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7v5l3.5 2"></path></svg>ประวัติ</a>
 </nav>
 </aside>
 <div style="flex: 999 1 560px; min-width: 0">
 <main class="pad" style="box-sizing: border-box; width: 100%; max-width: 1280px; margin: 0 auto; padding: 40px 40px 56px; display: flex; flex-direction: column; gap: 24px">
 <div style="display: flex; flex-direction: column; gap: 6px">
-<h1 style="margin: 0; font-size: 36px; line-height: 1.35; font-weight: 700; text-wrap: balance">เพิ่มข้อมูลเข้าคลัง</h1>
+<svg width="440" height="440" viewBox="0 0 440 440" fill="none" aria-hidden="true" style="position: absolute; right: -30px; top: -70px"><circle cx="220" cy="220" r="218" fill="#2446E8"></circle><g stroke="#ffffff" stroke-opacity=".24" stroke-width="2"><ellipse cx="220" cy="220" rx="146" ry="218"></ellipse><ellipse cx="220" cy="220" rx="68" ry="218"></ellipse><path d="M220 2v436M2 220h436M32 112h376M32 328h376"></path></g><g class="route" stroke="#FFD45C" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 10"><path d="M70 210C130 80 280 70 360 160"></path><path d="M70 210C150 160 210 180 250 240"></path></g><g fill="#FFD45C"><circle cx="70" cy="210" r="8"></circle><circle cx="360" cy="160" r="8"></circle><circle cx="250" cy="240" r="8"></circle></g></svg>
+<h1 style="margin: 0; font-size: clamp(36px, 4.2vw, 58px); line-height: 1.3; font-weight: 800; text-wrap: balance">เพิ่มข้อมูลเข้าคลัง</h1>
 <p style="margin: 0; font-size: 16px; line-height: 1.65; color: #4B5768">ใส่ลิงก์ ไฟล์ หรือทั้งสองอย่างพร้อมกันได้</p>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 24px">
 <section style="background: #ffffff; border-radius: 24px; box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 10px 28px rgba(16,24,40,.05); padding: 28px; display: flex; flex-direction: column; gap: 16px">
 <h2 style="margin: 0; font-size: 21px; line-height: 1.45; font-weight: 600">วางลิงก์</h2>
 <label for="links" style="margin: 0; font-size: 16px; line-height: 1.65; color: #4B5768">หนึ่งบรรทัดต่อหนึ่งลิงก์ ระบบเทียบให้ว่าเคยเก็บแล้วหรือยัง</label>
-<textarea id="links" onInput="{{ setLinks }}" value="{{ links }}" spellcheck="false" style="box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #7D889B; border-radius: 14px; background: #ffffff; color: #101828; font-family: Anuphan,Tahoma,sans-serif; font-size: 16px; min-height: 148px; line-height: 1.7; resize: vertical"></textarea>
+<textarea id="links" onInput="{{ setLinks }}" value="{{ links }}" spellcheck="false" style="box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #7D889B; border-radius: 14px; background: #ffffff; color: #101828; font-family: Sarabun,Tahoma,sans-serif; font-size: 16px; min-height: 148px; line-height: 1.7; resize: vertical"></textarea>
 <div aria-live="polite" style="display: flex; flex-direction: column; gap: 8px">
 <sc-for list="{{ found }}" as="l" hint-placeholder-count="2">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 12px 14px; background: #F3F5F9; border-radius: 14px">
@@ -70,7 +95,7 @@ a{color:#1D3AC4}a:hover{color:#101828}
 <div style="display: flex; align-items: center; gap: 14px; padding: 6px 6px 6px 14px; background: #F3F5F9; border-radius: 14px">
 <span style="{{ f.kindStyle }}">{{ f.kind }}</span>
 <span style="flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-weight: 600">{{ f.name }}</span>
-<button type="button" onClick="{{ f.remove }}" aria-label="{{ f.removeLabel }}" style="min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: #9B2412; font-family: Anuphan,Tahoma,sans-serif; font-size: 15px; font-weight: 600; cursor: pointer">เอาออก</button>
+<button type="button" onClick="{{ f.remove }}" aria-label="{{ f.removeLabel }}" style="min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: #9B2412; font-family: Sarabun,Tahoma,sans-serif; font-size: 15px; font-weight: 600; cursor: pointer">เอาออก</button>
 </div>
 </sc-for>
 </div>
@@ -83,20 +108,20 @@ a{color:#1D3AC4}a:hover{color:#101828}
 <h2 style="margin: 0; font-size: 21px; line-height: 1.45; font-weight: 600">รายละเอียดสำหรับค้นภายหลัง</h2>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 20px">
 <div style="display: flex; flex-direction: column; gap: 6px"><label for="tp" style="font-size: 15px; font-weight: 600">หัวข้อ</label>
-<select id="tp" style="box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #7D889B; border-radius: 14px; background: #ffffff; color: #101828; font-family: Anuphan,Tahoma,sans-serif; font-size: 16px"><option>ถิ่นกำเนิดสินค้า</option><option>พิธีการศุลกากร</option><option>มาตรการคู่ค้า</option><option>ใบอนุญาตส่งออก</option><option>สิทธิ FTA</option><option>ตลาดและกิจกรรม</option></select></div>
+<select id="tp" style="box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #7D889B; border-radius: 14px; background: #ffffff; color: #101828; font-family: Sarabun,Tahoma,sans-serif; font-size: 16px"><option>ถิ่นกำเนิดสินค้า</option><option>พิธีการศุลกากร</option><option>มาตรการคู่ค้า</option><option>ใบอนุญาตส่งออก</option><option>สิทธิ FTA</option><option>ตลาดและกิจกรรม</option></select></div>
 <div style="display: flex; flex-direction: column; gap: 6px"><label for="ag" style="font-size: 15px; font-weight: 600">หน่วยงานที่ออก</label>
-<input id="ag" type="text" placeholder="ชื่อหน่วยงาน" style="box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #7D889B; border-radius: 14px; background: #ffffff; color: #101828; font-family: Anuphan,Tahoma,sans-serif; font-size: 16px"></div>
+<input id="ag" type="text" placeholder="ชื่อหน่วยงาน" style="box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #7D889B; border-radius: 14px; background: #ffffff; color: #101828; font-family: Sarabun,Tahoma,sans-serif; font-size: 16px"></div>
 <div style="display: flex; flex-direction: column; gap: 6px"><label for="dt" style="font-size: 15px; font-weight: 600">วันที่ประกาศ</label>
-<input id="dt" type="date" style="box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #7D889B; border-radius: 14px; background: #ffffff; color: #101828; font-family: Anuphan,Tahoma,sans-serif; font-size: 16px"></div>
+<input id="dt" type="date" style="box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #7D889B; border-radius: 14px; background: #ffffff; color: #101828; font-family: Sarabun,Tahoma,sans-serif; font-size: 16px"></div>
 <div style="display: flex; flex-direction: column; gap: 6px"><label for="rp" style="font-size: 15px; font-weight: 600">แทนฉบับเดิม (ถ้ามี)</label>
-<input id="rp" type="text" placeholder="เลขทะเบียน เช่น KB-2568-0092" style="box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #7D889B; border-radius: 14px; background: #ffffff; color: #101828; font-family: Anuphan,Tahoma,sans-serif; font-size: 16px"></div>
+<input id="rp" type="text" placeholder="เลขทะเบียน เช่น KB-2568-0092" style="box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #7D889B; border-radius: 14px; background: #ffffff; color: #101828; font-family: Sarabun,Tahoma,sans-serif; font-size: 16px"></div>
 </div>
 </section>
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
 <p style="margin: 0; font-size: 16px; line-height: 1.65; color: #4B5768">พร้อมบันทึก {{ nl }} ลิงก์ และ {{ nf }} ไฟล์</p>
 <div style="display: flex; flex-wrap: wrap; gap: 12px">
-<a href="Main.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 8px 20px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 14px; font-family: Anuphan,Tahoma,sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; text-decoration: none; background: #E6EAF3; color: #101828">บันทึกอย่างเดียว</a>
-<a href="Review.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 8px 20px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 14px; font-family: Anuphan,Tahoma,sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; text-decoration: none; background: #2446E8; color: #ffffff"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M12 3.500l2 6.500 6.500 2-6.500 2-2 6.500-2-6.500-6.500-2 6.500-2z"></path></svg>บันทึกและวิเคราะห์ไฟล์</a>
+<a href="Main.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 8px 20px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 14px; font-family: Sarabun,Tahoma,sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; text-decoration: none; background: #E6EAF3; color: #101828">บันทึกอย่างเดียว</a>
+<a href="Review.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 8px 20px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 14px; font-family: Sarabun,Tahoma,sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; text-decoration: none; background: #2446E8; color: #ffffff"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M12 3.500l2 6.500 6.500 2-6.500 2-2 6.500-2-6.500-6.500-2 6.500-2z"></path></svg>บันทึกและวิเคราะห์ไฟล์</a>
 </div>
 </div>
 </main>
@@ -104,7 +129,7 @@ a{color:#1D3AC4}a:hover{color:#101828}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":980}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1140}}'>
 const HAVE = { 'dft.go.th': 'KB-2569-0139', 'customs.go.th': 'KB-2569-0140', 'macmap.org': 'KB-2569-0146', 'ditp.go.th': 'KB-2569-0142', 'thainsw.net': 'KB-2569-0143', 'dtn.go.th': 'KB-2569-0144' };
 const KIND = { pdf: ['PDF', '#FDE7E3', '#9B2412'], doc: ['Word', '#E2EBFF', '#1D46B8'], docx: ['Word', '#E2EBFF', '#1D46B8'], xls: ['Excel', '#DCF4E6', '#0D6237'], xlsx: ['Excel', '#DCF4E6', '#0D6237'] };
 const ext = (n) => n.split('.').pop().toLowerCase();

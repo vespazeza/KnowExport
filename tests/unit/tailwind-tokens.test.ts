@@ -17,8 +17,8 @@ describe('design tokens', () => {
     expect(css).toMatch(/--radius-control:\s*14px/i)
   })
 
-  test('font family is Anuphan with the design fallback stack', () => {
-    expect(css).toMatch(/--font-sans:\s*["']?Anuphan["']?,\s*["']?Tahoma["']?,\s*sans-serif/i)
+  test('font family is Sarabun with the design fallback stack', () => {
+    expect(css).toMatch(/--font-sans:\s*["']?Sarabun["']?,\s*["']?Tahoma["']?,\s*sans-serif/i)
   })
 
   test('first-party components actually reference the tokens, not just declare them', () => {

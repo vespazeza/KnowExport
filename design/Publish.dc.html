@@ -10,37 +10,61 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&amp;display=swap">
 <style>
 body{margin:0;background:#F3F5F9}
 a{color:#1D3AC4}a:hover{color:#101828}
 :focus-visible{outline:3px solid #2446E8;outline-offset:2px}
+.side :focus-visible{outline-color:#FFD45C}
+.side nav a{transition:background-color .2s,color .2s,transform .2s}
+.side nav a:hover{transform:translateX(4px)}
+.side nav a:not([aria-current]):hover{background:#22307A!important;color:#ffffff!important}
+.side nav a svg{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.side nav a:hover svg{transform:rotate(-10deg) scale(1.15)}
+main a,main button{transition:transform .2s,background-color .2s,color .2s}
+main a:hover,main button:not(:disabled):hover{transform:translateY(-2px)}
+main a:active,main button:not(:disabled):active{transform:scale(.97)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+main>*{animation:rise .5s ease-out both}
+main>:nth-child(2){animation-delay:.08s}
+.globe{animation:spin 60s linear infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .t{border-collapse:separate;border-spacing:0;overflow:clip}
 .t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0!important}
+main>:first-child{position:relative;overflow:hidden;box-sizing:border-box;min-height:240px;padding:44px 40px;border-radius:32px;background:#111C4E;color:#ffffff}
+main>:first-child :is(h1,p,a,button,label,select){position:relative;z-index:1}
+main>:first-child p{color:#D5DDFB!important}
+main>:first-child :focus-visible{outline-color:#FFD45C}
+@keyframes route{to{stroke-dashoffset:-120}}
+.route{animation:route 6s linear infinite}
+@media (prefers-reduced-motion:reduce){.route{animation:none!important}}
+@media (max-width:700px){main>:first-child{padding:32px 22px}}
 @media (max-width:700px){.pad{padding-left:18px!important;padding-right:18px!important}}
 </style>
 </helmet>
-<div style="min-height: 100vh; background: #F3F5F9; color: #101828; font-family: Anuphan,Tahoma,sans-serif; font-size: 16px; line-height: 1.6">
+<div style="min-height: 100vh; background: #F3F5F9; color: #101828; font-family: Sarabun,Tahoma,sans-serif; font-size: 16px; line-height: 1.6">
 <div style="min-height: 100vh; display: flex; flex-wrap: wrap; align-items: stretch">
-<aside style="flex: 1 1 236px; box-sizing: border-box; padding: 28px 16px; background: #ffffff; display: flex; flex-direction: column; gap: 28px">
+<aside class="side" style="flex: 1 1 236px; box-sizing: border-box; padding: 28px 16px; background: #0B1336; color: #ffffff; display: flex; flex-direction: column; gap: 28px">
 <div style="padding: 0 10px; display: flex; align-items: center; gap: 12px">
 <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true"><rect width="38" height="38" rx="12" fill="#2446E8"></rect><path d="M11 27V13h11M11 20h9" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><path d="M21 27l8-8M23 18.500h6.500V25" stroke="#FFD45C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 <span style="font-size: 18px; line-height: 1.3; font-weight: 700">คลังความรู้<br>ส่งออก</span>
 </div>
 <nav aria-label="เมนูหลัก" style="display: flex; flex-direction: column; gap: 4px">
-<a href="Main.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none; color: #36425A; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M4 5h5v14H4zM9 5h5v14H9zM15.2 6.2l3.9-1 3 13-3.9 1z"></path></svg>คลังข้อมูล</a>
-<a href="Add.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none; color: #36425A; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M12 5v14M5 12h14"></path></svg>เพิ่มข้อมูล</a>
-<a href="Review.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none; color: #36425A; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M9 5H5v15h14V5h-4M9 3h6v4H9zM8.5 13.5l2.5 2.5 4.5-5"></path></svg>ตรวจสรุป</a>
-<a href="Develop.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none; color: #36425A; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"></path></svg>สิ่งที่ต้องพัฒนา</a>
-<a href="Publish.dc.html" aria-current="page" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 600; text-decoration: none; color: #1D3AC4; background: #EDF1FF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M4 10v4h3l9 4.5v-13L7 10zM7 14l1.5 5.5H11L9.8 15.4M19.5 9.5a4 4 0 0 1 0 5"></path></svg>สื่อประชาสัมพันธ์</a>
-<a href="History.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none; color: #36425A; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7v5l3.5 2"></path></svg>ประวัติ</a>
+<a href="Main.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none; color: #C9D2F5; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M4 5h5v14H4zM9 5h5v14H9zM15.2 6.2l3.9-1 3 13-3.9 1z"></path></svg>คลังข้อมูล</a>
+<a href="Add.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none; color: #C9D2F5; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M12 5v14M5 12h14"></path></svg>เพิ่มข้อมูล</a>
+<a href="Review.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none; color: #C9D2F5; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M9 5H5v15h14V5h-4M9 3h6v4H9zM8.5 13.5l2.5 2.5 4.5-5"></path></svg>ตรวจสรุป</a>
+<a href="Develop.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none; color: #C9D2F5; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"></path></svg>สิ่งที่ต้องพัฒนา</a>
+<a href="Publish.dc.html" aria-current="page" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 600; text-decoration: none; color: #101828; background: #FFD45C"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M4 10v4h3l9 4.5v-13L7 10zM7 14l1.5 5.5H11L9.8 15.4M19.5 9.5a4 4 0 0 1 0 5"></path></svg>สื่อประชาสัมพันธ์</a>
+<a href="History.dc.html" style="box-sizing: border-box; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-decoration: none; color: #C9D2F5; background: transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7v5l3.5 2"></path></svg>ประวัติ</a>
 </nav>
 </aside>
 <div style="flex: 999 1 560px; min-width: 0">
 <main class="pad" style="box-sizing: border-box; width: 100%; max-width: 1280px; margin: 0 auto; padding: 40px 40px 56px; display: flex; flex-direction: column; gap: 24px">
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px">
 <div style="flex: 1 1 560px; display: flex; flex-direction: column; gap: 6px">
-<h1 style="margin: 0; font-size: 36px; line-height: 1.35; font-weight: 700; text-wrap: balance">สื่อพร้อมประชาสัมพันธ์</h1>
+<svg width="440" height="440" viewBox="0 0 440 440" fill="none" aria-hidden="true" style="position: absolute; right: -30px; top: -70px"><circle cx="220" cy="220" r="218" fill="#2446E8"></circle><g stroke="#ffffff" stroke-opacity=".24" stroke-width="2"><ellipse cx="220" cy="220" rx="146" ry="218"></ellipse><ellipse cx="220" cy="220" rx="68" ry="218"></ellipse><path d="M220 2v436M2 220h436M32 112h376M32 328h376"></path></g><g class="route" stroke="#FFD45C" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 10"><path d="M70 210C130 80 280 70 360 160"></path><path d="M70 210C150 160 210 180 250 240"></path></g><g fill="#FFD45C"><circle cx="70" cy="210" r="8"></circle><circle cx="360" cy="160" r="8"></circle><circle cx="250" cy="240" r="8"></circle></g></svg>
+<h1 style="margin: 0; font-size: clamp(36px, 4.2vw, 58px); line-height: 1.3; font-weight: 800; text-wrap: balance">สื่อพร้อมประชาสัมพันธ์</h1>
 <p style="margin: 0; font-size: 16px; line-height: 1.65; color: #4B5768">สร้างจาก KB-2569-0148 ที่ตรวจแล้ว (ข้อมูลตัวอย่าง) แก้ข้อความได้ก่อนนำไปใช้</p>
 </div>
 <button type="button" onClick="{{ mark }}" aria-pressed="{{ marked }}" style="{{ markStyle }}">{{ markText }}</button>
@@ -49,7 +73,7 @@ a{color:#1D3AC4}a:hover{color:#101828}
 <section style="background: #ffffff; border-radius: 24px; box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 10px 28px rgba(16,24,40,.05); padding: 24px; display: flex; flex-direction: column; gap: 18px">
 <h2 style="margin: 0; font-size: 21px; line-height: 1.45; font-weight: 600">การ์ดเกร็ดความรู้</h2>
 <div style="{{ cardStyle }}">
-<svg width="240" height="240" viewBox="0 0 230 230" fill="none" stroke="#ffffff" stroke-opacity=".28" stroke-width="1.3" aria-hidden="true" style="position: absolute; right: -72px; bottom: -132px"><circle cx="115" cy="115" r="113"></circle><ellipse cx="115" cy="115" rx="76" ry="113"></ellipse><ellipse cx="115" cy="115" rx="36" ry="113"></ellipse><path d="M115 2v226M2 115h226M16 60h198M16 170h198"></path></svg>
+<svg class="globe" width="240" height="240" viewBox="0 0 230 230" fill="none" stroke="#ffffff" stroke-opacity=".28" stroke-width="1.3" aria-hidden="true" style="position: absolute; right: -72px; bottom: -132px"><circle cx="115" cy="115" r="113"></circle><ellipse cx="115" cy="115" rx="76" ry="113"></ellipse><ellipse cx="115" cy="115" rx="36" ry="113"></ellipse><path d="M115 2v226M2 115h226M16 60h198M16 170h198"></path></svg>
 <div style="position: relative; display: flex; flex-direction: column; gap: 10px">
 <span style="font-size: 15px; font-weight: 600">เกร็ดส่งออก</span>
 <span style="font-size: 29px; line-height: 1.38; font-weight: 700; text-wrap: balance">{{ tip.head }}</span>
@@ -68,7 +92,7 @@ a{color:#1D3AC4}a:hover{color:#101828}
 <button type="button" onClick="{{ c.pick }}" aria-label="{{ c.name }}" aria-pressed="{{ c.on }}" style="{{ c.style }}"></button>
 </sc-for>
 </div>
-<button type="button" style="box-sizing: border-box; min-height: 48px; padding: 8px 20px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 14px; font-family: Anuphan,Tahoma,sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; text-decoration: none; background: #E6EAF3; color: #101828"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M12 4v11M7 10.500l5 5 5-5M5 17v3h14v-3"></path></svg>ดาวน์โหลดภาพ PNG</button>
+<button type="button" style="box-sizing: border-box; min-height: 48px; padding: 8px 20px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 14px; font-family: Sarabun,Tahoma,sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; text-decoration: none; background: #E6EAF3; color: #101828"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M12 4v11M7 10.500l5 5 5-5M5 17v3h14v-3"></path></svg>ดาวน์โหลดภาพ PNG</button>
 </section>
 <section style="background: #ffffff; border-radius: 24px; box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 10px 28px rgba(16,24,40,.05); padding: 24px; display: flex; flex-direction: column; gap: 14px">
 <h2 style="margin: 0; font-size: 21px; line-height: 1.45; font-weight: 600">Q &amp; A</h2>
@@ -80,7 +104,7 @@ a{color:#1D3AC4}a:hover{color:#101828}
 </label>
 </sc-for>
 </div>
-<button type="button" onClick="{{ copyQa }}" style="box-sizing: border-box; min-height: 48px; padding: 8px 20px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 14px; font-family: Anuphan,Tahoma,sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; text-decoration: none; background: #E6EAF3; color: #101828"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M9 9h11v11H9zM15 9V4H4v11h5"></path></svg>{{ copyQaText }}</button>
+<button type="button" onClick="{{ copyQa }}" style="box-sizing: border-box; min-height: 48px; padding: 8px 20px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 14px; font-family: Sarabun,Tahoma,sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; text-decoration: none; background: #E6EAF3; color: #101828"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M9 9h11v11H9zM15 9V4H4v11h5"></path></svg>{{ copyQaText }}</button>
 </section>
 <section style="background: #ffffff; border-radius: 24px; box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 10px 28px rgba(16,24,40,.05); padding: 24px; display: flex; flex-direction: column; gap: 16px">
 <h2 style="margin: 0; font-size: 21px; line-height: 1.45; font-weight: 600">ข้อความโพสต์</h2>
@@ -90,9 +114,9 @@ a{color:#1D3AC4}a:hover{color:#101828}
 </sc-for>
 </div>
 <label for="post" style="font-size: 15px; font-weight: 600">ข้อความ</label>
-<textarea id="post" value="{{ post }}" onInput="{{ setPost }}" style="box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #7D889B; border-radius: 14px; background: #ffffff; color: #101828; font-family: Anuphan,Tahoma,sans-serif; font-size: 16px; min-height: 440px; padding: 16px; line-height: 1.8; resize: vertical"></textarea>
+<textarea id="post" value="{{ post }}" onInput="{{ setPost }}" style="box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #7D889B; border-radius: 14px; background: #ffffff; color: #101828; font-family: Sarabun,Tahoma,sans-serif; font-size: 16px; min-height: 440px; padding: 16px; line-height: 1.8; resize: vertical"></textarea>
 <p style="margin: 0; font-size: 16px; line-height: 1.65; color: #4B5768; font-size: 15px">{{ len }} ตัวอักษร</p>
-<button type="button" onClick="{{ copyPost }}" style="box-sizing: border-box; min-height: 48px; padding: 8px 20px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 14px; font-family: Anuphan,Tahoma,sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; text-decoration: none; background: #E6EAF3; color: #101828"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M9 9h11v11H9zM15 9V4H4v11h5"></path></svg>{{ copyPostText }}</button>
+<button type="button" onClick="{{ copyPost }}" style="box-sizing: border-box; min-height: 48px; padding: 8px 20px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 14px; font-family: Sarabun,Tahoma,sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; text-decoration: none; background: #E6EAF3; color: #101828"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M9 9h11v11H9zM15 9V4H4v11h5"></path></svg>{{ copyPostText }}</button>
 </section>
 </div>
 </main>
@@ -100,7 +124,7 @@ a{color:#1D3AC4}a:hover{color:#101828}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1220}}'>
 const TIPS = [
 { name: 'ขึ้นทะเบียน', head: 'ยื่นขอครั้งแรก ต้องขึ้นทะเบียนก่อน', body: 'เตรียมบัญชีผู้ใช้ให้พร้อมก่อนถึงวันส่งสินค้า', ref: 1 },
 { name: 'เอกสาร', head: 'แนบ 3 เอกสารนี้ให้ครบ', body: 'ใบกำกับสินค้า ใบรายการบรรจุหีบห่อ และใบตราส่งสินค้า', ref: 2 },
@@ -126,10 +150,10 @@ class Component extends DCLogic {
   componentWillUnmount() { clearTimeout(this.t); }
   renderVals() {
     const s = this.state, color = COL[s.col][0];
-    const seg = (on) => "min-height: 44px; padding: 0 16px; border: 0; border-radius: 11px; cursor: pointer; font-family: Anuphan,Tahoma,sans-serif; font-size: 15px; font-weight: 600; ; padding: 0 6px" + (on ? '; background: #ffffff; color: #101828; box-shadow: 0 1px 3px rgba(16,24,40,.18)' : '; background: transparent; color: #4B5768');
+    const seg = (on) => "min-height: 44px; padding: 0 16px; border: 0; border-radius: 11px; cursor: pointer; font-family: Sarabun,Tahoma,sans-serif; font-size: 15px; font-weight: 600; ; padding: 0 6px" + (on ? '; background: #ffffff; color: #101828; box-shadow: 0 1px 3px rgba(16,24,40,.18)' : '; background: transparent; color: #4B5768');
     const label = (id, t) => s.copied === id ? 'คัดลอกแล้ว' : s.copied === id + 'x' ? 'คัดลอกไม่ได้ เลือกข้อความเอง' : t;
     return { tip: TIPS[s.tip],
-      cardStyle: 'position: relative; aspect-ratio: 1 / 1; box-sizing: border-box; padding: 26px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; border-radius: 20px; color: #ffffff; background: ' + color,
+      cardStyle: 'position: relative; aspect-ratio: 1 / 1; box-sizing: border-box; padding: 26px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; border-radius: 20px; color: #ffffff; transition: background-color .35s; background: ' + color,
       tips: TIPS.map((t, i) => ({ name: t.name, on: s.tip === i, pick: () => this.setState({ tip: i }), style: seg(s.tip === i) })),
       swatches: COL.map((c, i) => ({ name: c[1], on: s.col === i, pick: () => this.setState({ col: i }), style: 'width: 44px; height: 44px; padding: 0; border-radius: 99px; cursor: pointer; border: 4px solid #ffffff; box-shadow: 0 0 0 2px ' + (s.col === i ? '#2446E8' : '#ffffff') + '; background: ' + c[0] })),
       qa: QA.map((a, i) => ({ q: a[0], a: a[1], ref: a[2], on: s.qa[i], toggle: () => this.setState((p) => ({ qa: p.qa.map((v, j) => j === i ? !v : v) })), style: 'padding: 16px 0; display: flex; align-items: flex-start; gap: 14px; cursor: pointer; border-bottom: ' + (i < QA.length - 1 ? '1px solid #E9ECF2' : '0') })),
@@ -138,7 +162,7 @@ class Component extends DCLogic {
       copyPost: () => this.copy(s.post[s.ch], 'p'), copyPostText: label('p', 'คัดลอกข้อความ'),
       copyQa: () => this.copy(QA.filter((a, i) => s.qa[i]).map((a) => 'ถาม: ' + a[0] + '\nตอบ: ' + a[1]).join('\n\n'), 'q'), copyQaText: label('q', 'คัดลอก ' + s.qa.filter(Boolean).length + ' ข้อที่เลือก'),
       marked: s.marked, mark: () => this.setState({ marked: !s.marked }), markText: s.marked ? 'เผยแพร่แล้ว กดเพื่อยกเลิก' : 'บันทึกว่าเผยแพร่แล้ว',
-      markStyle: "min-height: 48px; padding: 0 22px; border: 0; border-radius: 14px; color: #ffffff; cursor: pointer; font-family: Anuphan,Tahoma,sans-serif; font-size: 16px; font-weight: 600; background: " + (s.marked ? '#0B6B41' : '#2446E8') };
+      markStyle: "min-height: 48px; padding: 0 22px; border: 0; border-radius: 14px; color: " + (s.marked ? '#ffffff' : '#101828') + "; cursor: pointer; font-family: Sarabun,Tahoma,sans-serif; font-size: 16px; font-weight: 600; background: " + (s.marked ? '#0B6B41' : '#FFD45C') };
   }
 }
 </script>

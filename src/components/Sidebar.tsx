@@ -64,11 +64,13 @@ export default function Sidebar({
 }) {
   return (
     <aside
+      className="side"
       style={{
         flex: '1 1 236px',
         boxSizing: 'border-box',
         padding: '28px 16px',
-        background: '#ffffff',
+        background: '#111C4E',
+        color: '#ffffff',
         display: 'flex',
         flexDirection: 'column',
         gap: 28,
@@ -94,8 +96,8 @@ export default function Sidebar({
                 fontSize: 16,
                 fontWeight: active ? 600 : 500,
                 textDecoration: 'none',
-                color: active ? '#1D3AC4' : '#36425A',
-                background: active ? '#EDF1FF' : 'transparent',
+                color: active ? '#101828' : '#C9D2F5',
+                background: active ? '#FFD45C' : 'transparent',
               }}
             >
               <svg

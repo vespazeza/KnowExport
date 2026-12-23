@@ -14,10 +14,11 @@ export default function UserMenu({ name, role }: { name: string; role: Role }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '0 10px' }}>
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         <span style={{ fontSize: 15, fontWeight: 600 }}>{name}</span>
-        <span style={{ fontSize: 13, color: 'var(--color-ink-muted)' }}>{ROLE_LABEL[role]}</span>
+        <span className="muted" style={{ fontSize: 13 }}>{ROLE_LABEL[role]}</span>
       </div>
       <button
         type="button"
+        className="danger"
         onClick={() => signOut({ callbackUrl: '/login' })}
         style={{
           minHeight: 44,
@@ -25,8 +26,7 @@ export default function UserMenu({ name, role }: { name: string; role: Role }) {
           border: 0,
           borderRadius: 'var(--radius-control)',
           background: 'transparent',
-          color: '#9B2412',
-          fontFamily: 'Anuphan, Tahoma, sans-serif',
+          fontFamily: 'Sarabun, Tahoma, sans-serif',
           fontSize: 15,
           fontWeight: 600,
           cursor: 'pointer',

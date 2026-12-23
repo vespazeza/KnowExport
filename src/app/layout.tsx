@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
-import { Anuphan } from 'next/font/google'
+import { Sarabun } from 'next/font/google'
 import './globals.css'
 
-const anuphan = Anuphan({
+const sarabun = Sarabun({
   subsets: ['thai', 'latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700', '800'],
   display: 'swap',
 })
 
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="th">
-      <body className={anuphan.className}>{children}</body>
+      <body className={sarabun.className}>{children}</body>
     </html>
   )
 }

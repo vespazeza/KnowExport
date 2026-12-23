@@ -33,7 +33,16 @@ describe('LibraryView', () => {
   })
 
   test('loads the next page and appends rows, via a load-more control wired to the page parameter', async () => {
-    vi.mocked(searchItemsAction).mockResolvedValueOnce({ rows: [row('2', 'รายการที่สอง')], total: 2 })
+    // Keyed on the `page` argument, not call order: the component's own
+    // mount-time debounced fetch (page 1) races the button-click's fetch
+    // (page 2) under real timers, so a `mockResolvedValueOnce` queue would
+    // flakily hand the page-2 response to whichever fetch happens to run
+    // first.
+    vi.mocked(searchItemsAction).mockImplementation(async (filters) =>
+      filters.page === 2
+        ? { rows: [row('2', 'รายการที่สอง')], total: 2 }
+        : { rows: [row('1', 'รายการแรก')], total: 2 }
+    )
     render(
       <LibraryView
         topics={[{ id: 't1', name: 'หัวข้อ 1', count: 2 }]}

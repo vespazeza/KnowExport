@@ -23,7 +23,7 @@ export default function Logo() {
           ส่งออก
         </span>
         {agencyName ? (
-          <span style={{ fontSize: 13, color: 'var(--color-ink-muted)' }}>{agencyName}</span>
+          <span className="muted" style={{ fontSize: 13 }}>{agencyName}</span>
         ) : null}
       </div>
     </div>

@@ -127,16 +127,87 @@ export default function LibraryView({
       }}
     >
       <div
+        className="hero"
         style={{
+          position: 'relative',
+          overflow: 'hidden',
+          boxSizing: 'border-box',
+          minHeight: 540,
+          borderRadius: 36,
+          background: '#111C4E',
+          color: '#ffffff',
           display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'flex-end',
-          justifyContent: 'space-between',
+          flexDirection: 'column',
+          alignItems: 'flex-start',
           gap: 20,
         }}
       >
-        <div style={{ flex: '1 1 480px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <h1 style={{ margin: 0, fontSize: 36, fontWeight: 700 }}>วันนี้ค้นเรื่องส่งออกอะไรดี</h1>
+        <svg
+          className="globe"
+          width="520"
+          height="520"
+          viewBox="0 0 230 230"
+          fill="none"
+          stroke="#ffffff"
+          strokeOpacity=".24"
+          strokeWidth="1.2"
+          aria-hidden="true"
+          style={{ position: 'absolute', right: -40, top: 36, borderRadius: '50%', background: '#2446E8' }}
+        >
+          <circle cx="115" cy="115" r="113" />
+          <ellipse cx="115" cy="115" rx="76" ry="113" />
+          <ellipse cx="115" cy="115" rx="36" ry="113" />
+          <path d="M115 2v226M2 115h226M16 60h198M16 170h198" />
+        </svg>
+        <svg
+          width="520"
+          height="520"
+          viewBox="0 0 520 520"
+          fill="none"
+          aria-hidden="true"
+          style={{ position: 'absolute', right: -40, top: 36 }}
+        >
+          <g className="route" stroke="#FFD45C" strokeWidth="3" strokeLinecap="round" strokeDasharray="2 10">
+            <path d="M96 190C160 40 340 30 430 150" />
+            <path d="M96 190C190 120 270 140 320 220" />
+          </g>
+          <g fill="#FFD45C">
+            <circle cx="96" cy="190" r="9" />
+            <circle cx="430" cy="150" r="9" />
+            <circle cx="320" cy="220" r="9" />
+          </g>
+        </svg>
+        <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 78, background: '#0B1336' }} />
+        <svg
+          className="ship"
+          width="470"
+          viewBox="0 0 560 230"
+          fill="none"
+          aria-hidden="true"
+          style={{ position: 'absolute', right: 24, bottom: 34, maxWidth: 'calc(100% - 48px)', height: 'auto' }}
+        >
+          <path d="M62 140V46h62v94z" fill="#ffffff" />
+          <path d="M50 46h86v12H50zM84 46V16h20v30z" fill="#C9D2F5" />
+          <path d="M72 68h42v12H72zM72 90h42v8H72zM72 108h42v8H72z" fill="#111C4E" />
+          <path d="M140 112h58v26h-58zM202 84h58v26h-58zM264 28h58v26h-58zM326 112h58v26h-58zM388 84h58v26h-58z" fill="#F2774B" />
+          <path d="M140 84h58v26h-58zM202 28h58v26h-58zM264 112h58v26h-58zM326 56h58v26h-58zM450 112h58v26h-58z" fill="#ffffff" />
+          <path d="M140 56h58v26h-58zM202 112h58v26h-58zM264 84h58v26h-58zM388 112h58v26h-58z" fill="#8FA8FF" />
+          <path d="M202 56h58v26h-58zM264 56h58v26h-58zM326 84h58v26h-58z" fill="#7ED9AC" />
+          <path d="M8 140h544l-44 76H48z" fill="#FFD45C" />
+          <path d="M31 184h495l-18 32H48z" fill="#E8590C" />
+          <path d="M440 160h56" stroke="#111C4E" strokeWidth="6" strokeLinecap="round" />
+        </svg>
+        <svg width="100%" height="46" aria-hidden="true" style={{ position: 'absolute', left: 0, bottom: 0 }}>
+          <defs>
+            <pattern id="sea" width="80" height="46" patternUnits="userSpaceOnUse">
+              <path d="M0 10Q20 0 40 10T80 10V46H0z" fill="#0B1336" />
+              <path d="M0 10Q20 0 40 10T80 10M0 28Q20 20 40 28T80 28" fill="none" stroke="#4A5A9E" strokeWidth="2" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="46" fill="url(#sea)" />
+        </svg>
+        <div style={{ position: 'relative', minWidth: 0, flex: '0 0 auto', width: '100%', maxWidth: 600, display: 'flex', flexDirection: 'column', gap: 22 }}>
+          <h1 style={{ margin: 0, fontSize: 'clamp(40px, 4.6vw, 66px)', lineHeight: 1.25, fontWeight: 800 }}>วันนี้ค้นเรื่องส่งออกอะไรดี</h1>
           <div style={{ position: 'relative', maxWidth: 720 }}>
             <label htmlFor="q" style={{ position: 'absolute', left: 20, top: 18, display: 'flex', color: 'var(--color-ink-muted)' }} aria-label="ค้นในคลัง">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -160,7 +231,7 @@ export default function LibraryView({
                 background: '#ffffff',
                 boxShadow: '0 1px 2px rgba(16,24,40,.08), 0 8px 24px rgba(16,24,40,.06)',
                 color: 'var(--color-ink)',
-                fontFamily: 'Anuphan, Tahoma, sans-serif',
+                fontFamily: 'Sarabun, Tahoma, sans-serif',
                 fontSize: 18,
               }}
             />
@@ -169,6 +240,7 @@ export default function LibraryView({
         <a
           href="/add"
           style={{
+            position: 'relative',
             boxSizing: 'border-box',
             minHeight: 60,
             padding: '8px 26px',
@@ -178,15 +250,18 @@ export default function LibraryView({
             gap: 10,
             border: 0,
             borderRadius: 18,
-            fontFamily: 'Anuphan, Tahoma, sans-serif',
+            fontFamily: 'Sarabun, Tahoma, sans-serif',
             fontSize: 16,
             fontWeight: 600,
             cursor: 'pointer',
             textDecoration: 'none',
-            background: 'var(--color-primary)',
-            color: '#ffffff',
+            background: '#FFD45C',
+            color: '#101828',
           }}
         >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: '0 0 auto' }}>
+            <path d="M12 5v14M5 12h14" />
+          </svg>
           เพิ่มลิงก์หรือไฟล์
         </a>
       </div>
@@ -206,6 +281,8 @@ export default function LibraryView({
             <a
               href={`/review/${pendingReview.id}`}
               style={{
+                position: 'relative',
+                overflow: 'hidden',
                 boxSizing: 'border-box',
                 minHeight: 196,
                 padding: 24,
@@ -214,17 +291,37 @@ export default function LibraryView({
                 justifyContent: 'space-between',
                 gap: 18,
                 borderRadius: 'var(--radius-card)',
-                background: 'var(--color-primary)',
+                background: '#2446E8',
                 color: '#ffffff',
                 textDecoration: 'none',
               }}
             >
-              <span style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <svg
+                className="globe"
+                width="230"
+                height="230"
+                viewBox="0 0 230 230"
+                fill="none"
+                stroke="#ffffff"
+                strokeOpacity=".22"
+                strokeWidth="1.5"
+                aria-hidden="true"
+                style={{ position: 'absolute', right: -112, bottom: -136 }}
+              >
+                <circle cx="115" cy="115" r="113" />
+                <ellipse cx="115" cy="115" rx="76" ry="113" />
+                <ellipse cx="115" cy="115" rx="36" ry="113" />
+                <path d="M115 2v226M2 115h226M16 60h198M16 170h198" />
+              </svg>
+              <span style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <span style={{ fontSize: 15 }}>รอคุณตรวจ</span>
-                <strong style={{ fontSize: 20, fontWeight: 600 }}>{pendingReview.title}</strong>
+                <strong style={{ fontSize: 24, lineHeight: 1.45, fontWeight: 700 }}>{pendingReview.title}</strong>
               </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 16, fontWeight: 600 }}>
+              <span style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 16, fontWeight: 600 }}>
                 ตรวจสรุป
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: '0 0 auto' }}>
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
               </span>
             </a>
           ) : null}
@@ -232,7 +329,7 @@ export default function LibraryView({
             <a
               href={`/review/${pendingAnalysis.id}`}
               style={{
-                background: '#ffffff',
+                background: '#FFD45C',
                 borderRadius: 'var(--radius-card)',
                 boxShadow: '0 1px 2px rgba(16,24,40,.05), 0 10px 28px rgba(16,24,40,.05)',
                 boxSizing: 'border-box',
@@ -242,16 +339,19 @@ export default function LibraryView({
                 flexDirection: 'column',
                 justifyContent: 'space-between',
                 gap: 18,
-                color: 'var(--color-ink)',
+                color: '#101828',
                 textDecoration: 'none',
               }}
             >
               <span style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span style={{ fontSize: 15, color: 'var(--color-ink-muted)' }}>รอวิเคราะห์</span>
-                <strong style={{ fontSize: 20, fontWeight: 600 }}>{pendingAnalysis.title}</strong>
+                <span style={{ fontSize: 15, color: '#36425A' }}>รอวิเคราะห์</span>
+                <strong style={{ fontSize: 24, lineHeight: 1.45, fontWeight: 700 }}>{pendingAnalysis.title}</strong>
               </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 16, fontWeight: 600, color: 'var(--color-primary)' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 16, fontWeight: 600, color: '#101828' }}>
                 เริ่มวิเคราะห์
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: '0 0 auto' }}>
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
               </span>
             </a>
           ) : null}
@@ -259,7 +359,7 @@ export default function LibraryView({
             <a
               href={`/publish/${latestMedia.itemId}`}
               style={{
-                background: '#ffffff',
+                background: '#CFF1DF',
                 borderRadius: 'var(--radius-card)',
                 boxShadow: '0 1px 2px rgba(16,24,40,.05), 0 10px 28px rgba(16,24,40,.05)',
                 boxSizing: 'border-box',
@@ -269,16 +369,19 @@ export default function LibraryView({
                 flexDirection: 'column',
                 justifyContent: 'space-between',
                 gap: 18,
-                color: 'var(--color-ink)',
+                color: '#101828',
                 textDecoration: 'none',
               }}
             >
               <span style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <span style={{ fontSize: 15, color: 'var(--color-ink-muted)' }}>สื่อที่เผยแพร่ล่าสุด</span>
-                <strong style={{ fontSize: 20, fontWeight: 600 }}>{latestMedia.title}</strong>
+                <strong style={{ fontSize: 24, lineHeight: 1.45, fontWeight: 700 }}>{latestMedia.title}</strong>
               </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 16, fontWeight: 600, color: 'var(--color-primary)' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 16, fontWeight: 600, color: '#101828' }}>
                 นำไปใช้ซ้ำ
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: '0 0 auto' }}>
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
               </span>
             </a>
           ) : null}
@@ -300,7 +403,7 @@ export default function LibraryView({
               border: 0,
               borderRadius: 99,
               cursor: 'pointer',
-              fontFamily: 'Anuphan, Tahoma, sans-serif',
+              fontFamily: 'Sarabun, Tahoma, sans-serif',
               fontSize: 16,
               fontWeight: 500,
               background: state.topicId === '' ? '#101828' : '#ffffff',
@@ -329,7 +432,7 @@ export default function LibraryView({
                   border: 0,
                   borderRadius: 99,
                   cursor: 'pointer',
-                  fontFamily: 'Anuphan, Tahoma, sans-serif',
+                  fontFamily: 'Sarabun, Tahoma, sans-serif',
                   fontSize: 16,
                   fontWeight: 500,
                   background: on ? '#101828' : '#ffffff',
@@ -402,7 +505,7 @@ export default function LibraryView({
                   borderRadius: 'var(--radius-control)',
                   background: '#ffffff',
                   color: 'var(--color-ink)',
-                  fontFamily: 'Anuphan, Tahoma, sans-serif',
+                  fontFamily: 'Sarabun, Tahoma, sans-serif',
                   fontSize: 16,
                   width: 176,
                 }}
@@ -515,7 +618,7 @@ export default function LibraryView({
                       padding: '0 20px',
                       border: 0,
                       borderRadius: 'var(--radius-control)',
-                      fontFamily: 'Anuphan, Tahoma, sans-serif',
+                      fontFamily: 'Sarabun, Tahoma, sans-serif',
                       fontSize: 15,
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -549,7 +652,7 @@ export default function LibraryView({
                   padding: '8px 20px',
                   border: 0,
                   borderRadius: 'var(--radius-control)',
-                  fontFamily: 'Anuphan, Tahoma, sans-serif',
+                  fontFamily: 'Sarabun, Tahoma, sans-serif',
                   fontSize: 16,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -574,7 +677,7 @@ function segmentStyle(on: boolean): React.CSSProperties {
     border: 0,
     borderRadius: 11,
     cursor: 'pointer',
-    fontFamily: 'Anuphan, Tahoma, sans-serif',
+    fontFamily: 'Sarabun, Tahoma, sans-serif',
     fontSize: 15,
     fontWeight: 600,
     background: on ? '#ffffff' : 'transparent',
