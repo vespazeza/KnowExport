@@ -1,0 +1,9 @@
+# Binary test fixtures — never line-ending-convert these, regardless of
+# core.autocrlf. (Verified these specific files weren't actually corrupted
+# by git's own binary auto-detection, but making it explicit removes the
+# ambiguity for any future contributor's git config.)
+*.pdf binary
+*.docx binary
+*.xlsx binary
+*.doc binary
+*.xls binary
