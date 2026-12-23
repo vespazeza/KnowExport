@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi, beforeEach } from 'vitest'
 import RegisterPage from '@/app/(auth)/register/page'
@@ -22,6 +22,30 @@ describe('RegisterPage', () => {
   test('submit is disabled until all fields are filled', () => {
     render(<RegisterPage />)
     expect(screen.getByRole('button', { name: 'สมัครสมาชิก' })).toBeDisabled()
+  })
+
+  test('enables submit when the browser autofills fields without firing React onChange', () => {
+    // Browser autofill on page load can set an input's DOM value before
+    // React attaches its listeners (a hydration-timing race), so no
+    // input/change event ever reaches onChange and the controlled state
+    // stays empty even though the field looks filled. Browsers DO still
+    // apply the native `:-webkit-autofill` style and fire an animationstart
+    // for a CSS animation keyed to it — simulate exactly that, with no
+    // input/change event at all, to prove the fix doesn't depend on onChange.
+    render(<RegisterPage />)
+    const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!
+
+    for (const label of ['ชื่อ-นามสกุล', 'อีเมล', 'รหัสผ่าน', 'ยืนยันรหัสผ่าน']) {
+      const input = screen.getByLabelText(label) as HTMLInputElement
+      nativeSetter.call(input, 'autofilled')
+      const event = new Event('animationstart', { bubbles: true })
+      Object.defineProperty(event, 'animationName', { value: 'onAutoFillStart' })
+      act(() => {
+        input.dispatchEvent(event)
+      })
+    }
+
+    expect(screen.getByRole('button', { name: 'สมัครสมาชิก' })).not.toBeDisabled()
   })
 
   test('redirects to /login?registered=1 on success', async () => {

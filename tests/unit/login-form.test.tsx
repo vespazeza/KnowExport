@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { signIn } from 'next-auth/react'
 import { describe, expect, test, vi, beforeEach } from 'vitest'
@@ -37,6 +37,27 @@ describe('LoginPage', () => {
   test('submit is disabled until both fields are filled', () => {
     render(<LoginPage />)
     expect(screen.getByRole('button', { name: 'เข้าสู่ระบบ' })).toBeDisabled()
+  })
+
+  test('enables submit when the browser autofills fields without firing React onChange', () => {
+    // Same hydration-timing race as the register form: browser autofill on
+    // page load can set an input's DOM value before React attaches its
+    // listeners, so no input/change event ever reaches onChange and the
+    // controlled state stays empty even though the field looks filled.
+    render(<LoginPage />)
+    const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!
+
+    for (const label of ['อีเมล', 'รหัสผ่าน']) {
+      const input = screen.getByLabelText(label) as HTMLInputElement
+      nativeSetter.call(input, 'autofilled')
+      const event = new Event('animationstart', { bubbles: true })
+      Object.defineProperty(event, 'animationName', { value: 'onAutoFillStart' })
+      act(() => {
+        input.dispatchEvent(event)
+      })
+    }
+
+    expect(screen.getByRole('button', { name: 'เข้าสู่ระบบ' })).not.toBeDisabled()
   })
 
   test('redirects to a same-origin callbackUrl on success', async () => {

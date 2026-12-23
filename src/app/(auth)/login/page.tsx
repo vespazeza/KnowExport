@@ -3,6 +3,7 @@
 import { Suspense, useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { useAutofillSync } from '@/lib/use-autofill-sync'
 
 const inputStyle: React.CSSProperties = {
   boxSizing: 'border-box',
@@ -13,7 +14,7 @@ const inputStyle: React.CSSProperties = {
   borderRadius: 'var(--radius-control)',
   background: '#ffffff',
   color: 'var(--color-ink)',
-  fontFamily: 'Anuphan, Tahoma, sans-serif',
+  fontFamily: 'Sarabun, Tahoma, sans-serif',
   fontSize: 16,
 }
 
@@ -56,6 +57,9 @@ function LoginForm() {
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const justRegistered = searchParams.get('registered') === '1'
+
+  const emailAutofill = useAutofillSync(setEmail)
+  const passwordAutofill = useAutofillSync(setPassword)
 
   const canSubmit = email.trim() !== '' && password !== '' && !submitting
 
@@ -113,6 +117,7 @@ function LoginForm() {
           autoComplete="username"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
+          ref={emailAutofill}
           style={inputStyle}
         />
       </div>
@@ -127,6 +132,7 @@ function LoginForm() {
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          ref={passwordAutofill}
           style={inputStyle}
         />
       </div>
@@ -152,7 +158,7 @@ function LoginForm() {
           padding: '8px 20px',
           border: 0,
           borderRadius: 'var(--radius-control)',
-          fontFamily: 'Anuphan, Tahoma, sans-serif',
+          fontFamily: 'Sarabun, Tahoma, sans-serif',
           fontSize: 16,
           fontWeight: 600,
           cursor: canSubmit ? 'pointer' : 'not-allowed',
