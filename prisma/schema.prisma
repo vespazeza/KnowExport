@@ -19,8 +19,11 @@ enum ItemType {
   EXCEL
 }
 
+// รอวิเคราะห์ -> กำลังวิเคราะห์ -> รอตรวจ -> ตรวจแล้ว -> เผยแพร่แล้ว, หรือ กำลังวิเคราะห์ -> วิเคราะห์ไม่สำเร็จ (ลองใหม่ได้)
 enum ItemStatus {
   PENDING_ANALYSIS
+  ANALYZING
+  ANALYSIS_FAILED
   PENDING_REVIEW
   REVIEWED
   PUBLISHED
@@ -79,6 +82,7 @@ model Item {
   replaces         Item?       @relation("ItemReplaces", fields: [replacesItemId], references: [id])
   replacedBy       Item?       @relation("ItemReplaces")
   status           ItemStatus
+  analysisError    String?
   createdById      String
   createdBy        User        @relation("ItemCreatedBy", fields: [createdById], references: [id])
   createdAt        DateTime    @default(now())
