@@ -5,7 +5,16 @@ import { buildPrompt } from '@/lib/ai/prompt'
 import { parseAnalysisResponse } from '@/lib/ai/schema'
 import { extractWordText } from '@/lib/text-extraction/word'
 import { extractExcelText } from '@/lib/text-extraction/excel'
+import { recordAudit } from '@/lib/audit'
 import type { AIAnalysisInput } from '@/lib/ai/types'
+
+async function auditSafely(...args: Parameters<typeof recordAudit>): Promise<void> {
+  try {
+    await recordAudit(...args)
+  } catch (error) {
+    console.error('audit log write failed:', error)
+  }
+}
 
 const NEEDS_REVIEW_PREFIX = '⚠ ต้องตรวจเป็นพิเศษ: '
 
@@ -22,8 +31,16 @@ export async function analyzeItem(itemId: string): Promise<void> {
     const raw = await getAIClient().analyze(input, buildPrompt(itemType))
     const parsed = parseAnalysisResponse(raw)
 
+    // The document's own text, for verification and for storage as "the
+    // original" — never the model's own full_text claim, which it could
+    // paraphrase consistently with a paraphrased source_quote. Only a PDF
+    // has no local text (Claude reads the file directly), so it's the one
+    // case where the model's transcription is genuinely the only text we
+    // have.
+    const verificationText = input.kind === 'text' ? input.text : parsed.full_text
+
     await prisma.$transaction(async (tx) => {
-      await tx.fileAsset.update({ where: { id: fileAsset.id }, data: { extractedText: parsed.full_text } })
+      await tx.fileAsset.update({ where: { id: fileAsset.id }, data: { extractedText: verificationText } })
 
       const summary = await tx.summary.create({
         data: {
@@ -35,7 +52,7 @@ export async function analyzeItem(itemId: string): Promise<void> {
       })
 
       for (const point of parsed.points) {
-        const verified = parsed.full_text.includes(point.source_quote)
+        const verified = verificationText.includes(point.source_quote)
         await tx.summaryPoint.create({
           data: {
             summaryId: summary.id,
@@ -49,6 +66,8 @@ export async function analyzeItem(itemId: string): Promise<void> {
 
       await tx.item.update({ where: { id: item.id }, data: { status: 'PENDING_REVIEW', analysisError: null } })
     })
+
+    await auditSafely({ userId: item.createdById, action: 'วิเคราะห์เอกสารด้วย AI', itemId: item.id })
   } catch (err) {
     // Never log raw/parsed/extracted text — only the item id and error message.
     console.error(`analyzeItem failed for item ${itemId}:`, err instanceof Error ? err.message : err)
@@ -59,6 +78,7 @@ export async function analyzeItem(itemId: string): Promise<void> {
         analysisError: err instanceof Error ? err.message : 'เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ',
       },
     })
+    await auditSafely({ userId: item.createdById, action: 'วิเคราะห์เอกสารด้วย AI ไม่สำเร็จ', itemId: item.id })
   }
 }
 

@@ -89,6 +89,55 @@ describe('analyzeItem', () => {
     expect(honest?.clauseRef).toBe('ข้อ 2')
   })
 
+  test('verifies source_quote against the real extracted text, not a full_text the model made up, and stores the real text', async () => {
+    const fabricatedFullText = 'ข้อความที่โมเดลแต่งขึ้นเอง ไม่ตรงกับเอกสารจริงเลย'
+    analyzeMock.mockResolvedValue(
+      JSON.stringify({
+        short_text: 'สรุป',
+        points: [
+          {
+            heading: 'จุดที่อ้างจาก full_text ปลอม',
+            text: 'เนื้อหา',
+            clause_ref: 'ข้อ 1',
+            // Present in the model's fabricated full_text but NOT in the
+            // real document — a real verification must still flag this.
+            source_quote: fabricatedFullText.slice(0, 15),
+          },
+        ],
+        not_found: [],
+        full_text: fabricatedFullText,
+      })
+    )
+
+    const item = await makeWordItem()
+    await analyzeItem(item.id)
+
+    const updated = await prisma.item.findUniqueOrThrow({
+      where: { id: item.id },
+      include: { summaries: { include: { points: true } }, files: true },
+    })
+    // The stored "original" must be the real extracted text (mammoth
+    // appends a trailing blank line to the body, hence the trim), never
+    // the model's own full_text claim.
+    expect(updated.files[0].extractedText?.trim()).toBe(DOCUMENT_TEXT)
+    expect(updated.summaries[0].points[0].clauseRef).toMatch(/^⚠ ต้องตรวจเป็นพิเศษ: /)
+  })
+
+  test('records an audit entry for a completed analysis, distinct from the upload entry', async () => {
+    analyzeMock.mockImplementation((input: Parameters<FakeAIClient['analyze']>[0], prompt: string) =>
+      new FakeAIClient().analyze(input, prompt)
+    )
+
+    const item = await makeWordItem()
+    const beforeCount = await prisma.auditLog.count({ where: { itemId: item.id } })
+
+    await analyzeItem(item.id)
+
+    const entries = await prisma.auditLog.findMany({ where: { itemId: item.id }, orderBy: { createdAt: 'desc' } })
+    expect(entries.length).toBe(beforeCount + 1)
+    expect(entries[0].action).toContain('วิเคราะห์')
+  })
+
   test('sets ANALYSIS_FAILED with a readable reason when the AI client throws', async () => {
     analyzeMock.mockRejectedValue(new Error('network down'))
 

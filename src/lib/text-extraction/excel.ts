@@ -18,8 +18,13 @@ export async function extractExcelText(buffer: Buffer): Promise<string> {
   workbook.eachSheet((worksheet) => {
     worksheet.eachRow((row) => {
       row.eachCell({ includeEmpty: false }, (cell) => {
-        if (cell.value === null || cell.value === undefined || cell.value === '') return
-        lines.push(`[${worksheet.name}!${cell.address}] ${cell.value}`)
+        // cell.value is the raw model (a formula/result object, a
+        // rich-text run array, a hyperlink object, ...) — stringifying it
+        // directly produces "[object Object]" for anything but a plain
+        // scalar. cell.text is exceljs's own rendered display string and
+        // handles all of those cases correctly.
+        if (cell.value === null || cell.value === undefined || cell.text === '') return
+        lines.push(`[${worksheet.name}!${cell.address}] ${cell.text}`)
       })
     })
   })

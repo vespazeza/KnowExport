@@ -14,6 +14,18 @@ describe('extractExcelText', () => {
     expect(text).toContain('สินค้าเกษตร')
   })
 
+  test('renders formula results and rich text as real text, not [object Object]', async () => {
+    const wb = new ExcelJS.Workbook()
+    const sheet = wb.addWorksheet('S')
+    sheet.getCell('A1').value = { formula: 'SUM(1,2)', result: 500 }
+    sheet.getCell('A2').value = { richText: [{ text: 'ค่าธรรมเนียม ' }, { text: '500 บาท' }] }
+    const buffer = Buffer.from(await wb.xlsx.writeBuffer())
+    const text = await extractExcelText(buffer)
+    expect(text).toContain('500')
+    expect(text).toContain('ค่าธรรมเนียม 500 บาท')
+    expect(text).not.toContain('[object Object]')
+  })
+
   test('truncates past the character cap with a visible note', async () => {
     const wb = new ExcelJS.Workbook()
     const sheet = wb.addWorksheet('S')
