@@ -83,6 +83,19 @@ describe('settings actions', () => {
     expect(await prisma.topic.findUnique({ where: { id: topic.id } })).toBeNull()
   })
 
+  test('still reports success when the audit log insert fails (e.g. a stale session userId)', async () => {
+    // Role check passes (ADMIN), but this id matches no User row — the same
+    // shape of bug as a session surviving a dev-DB reset. The topic mutation
+    // itself has nothing to do with this id, so it must still succeed.
+    vi.mocked(getServerSession).mockResolvedValue({ user: { id: 'does-not-exist', role: 'ADMIN' } } as any)
+    const topic = await prisma.topic.create({ data: { name: 'โดนลบคนที่สร้าง' } })
+
+    const result = await updateTopic(topic.id, 'ชื่อใหม่', '')
+
+    expect(result).toMatchObject({ ok: true })
+    expect((await prisma.topic.findUniqueOrThrow({ where: { id: topic.id } })).name).toBe('ชื่อใหม่')
+  })
+
   test('setTopicActive(false) hides it without touching its items', async () => {
     const admin = await asAdmin()
     const topic = await prisma.topic.create({ data: { name: 'หัวข้อมีรายการ' } })

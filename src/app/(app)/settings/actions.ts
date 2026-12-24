@@ -21,6 +21,19 @@ function isUniqueNameConflict(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
 }
 
+// The topic mutation above this call already committed — a failure here
+// (e.g. a stale session whose userId no longer exists, after the dev DB
+// gets reset out from under a live login) must not turn an already-
+// successful save into a reported failure. Log it for visibility and
+// move on instead of throwing.
+async function auditSafely(...args: Parameters<typeof recordAudit>): Promise<void> {
+  try {
+    await recordAudit(...args)
+  } catch (error) {
+    console.error('recordAudit failed after a successful topic mutation:', error)
+  }
+}
+
 export async function createTopic(nameRaw: string, descriptionRaw: string = ''): Promise<ActionResult> {
   const admin = await requireAdmin()
   if (!admin.ok) return admin
@@ -37,7 +50,7 @@ export async function createTopic(nameRaw: string, descriptionRaw: string = ''):
     throw error
   }
 
-  await recordAudit({ userId: admin.userId, action: 'เพิ่มประเภทข้อมูล', detail: { topicId: topic.id, name } })
+  await auditSafely({ userId: admin.userId, action: 'เพิ่มประเภทข้อมูล', detail: { topicId: topic.id, name } })
   revalidatePath('/settings')
   revalidatePath('/add')
   return { ok: true }
@@ -58,7 +71,7 @@ export async function updateTopic(id: string, nameRaw: string, descriptionRaw: s
     throw error
   }
 
-  await recordAudit({ userId: admin.userId, action: 'แก้ไขประเภทข้อมูล', detail: { topicId: id, name } })
+  await auditSafely({ userId: admin.userId, action: 'แก้ไขประเภทข้อมูล', detail: { topicId: id, name } })
   revalidatePath('/settings')
   revalidatePath('/add')
   return { ok: true }
@@ -74,7 +87,7 @@ export async function deleteTopic(id: string): Promise<ActionResult> {
   }
 
   await prisma.topic.delete({ where: { id } })
-  await recordAudit({ userId: admin.userId, action: 'ลบประเภทข้อมูล', detail: { topicId: id } })
+  await auditSafely({ userId: admin.userId, action: 'ลบประเภทข้อมูล', detail: { topicId: id } })
   revalidatePath('/settings')
   revalidatePath('/add')
   return { ok: true }
@@ -85,7 +98,7 @@ export async function setTopicActive(id: string, active: boolean): Promise<Actio
   if (!admin.ok) return admin
 
   await prisma.topic.update({ where: { id }, data: { active } })
-  await recordAudit({
+  await auditSafely({
     userId: admin.userId,
     action: active ? 'เปิดการใช้งานประเภทข้อมูล' : 'ปิดการใช้งานประเภทข้อมูล',
     detail: { topicId: id },
