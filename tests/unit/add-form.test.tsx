@@ -40,6 +40,7 @@ describe('AddForm', () => {
       ok: true,
       createdCount: 1,
       items: [{ regNo: 'KB-2569-0001', title: 'ตัวอย่างลิงก์', type: 'LINK', topicName: 'หัวข้อ 1' }],
+      firstFileItemId: null,
     })
     render(<AddForm topics={topics} />)
 
@@ -49,6 +50,21 @@ describe('AddForm', () => {
     expect(await screen.findByText('ตัวอย่างลิงก์')).toBeInTheDocument()
     expect(screen.getByText(/KB-2569-0001/)).toBeInTheDocument()
     expect(push).not.toHaveBeenCalled()
+  })
+
+  test('navigates to the new file item\'s review page when "บันทึกและวิเคราะห์ไฟล์" succeeds', async () => {
+    vi.mocked(submitAdd).mockResolvedValueOnce({
+      ok: true,
+      createdCount: 1,
+      items: [{ regNo: 'KB-2569-0002', title: 'a', type: 'PDF', topicName: 'หัวข้อ 1' }],
+      firstFileItemId: 'item-1',
+    })
+    render(<AddForm topics={topics} />)
+
+    const button = screen.getAllByRole('button', { name: 'บันทึกและวิเคราะห์ไฟล์' })[0]
+    await userEvent.click(button)
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/review/item-1'))
   })
 
   test('removes a line from the textarea when its "ลบ" button is clicked', async () => {

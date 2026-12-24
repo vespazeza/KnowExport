@@ -58,7 +58,7 @@ export type SavedItem = {
 }
 
 export type SubmitAddResult =
-  | { ok: true; createdCount: number; items: SavedItem[] }
+  | { ok: true; createdCount: number; items: SavedItem[]; firstFileItemId: string | null }
   | { ok: false; error: string }
 
 export async function submitAdd(formData: FormData): Promise<SubmitAddResult> {
@@ -115,6 +115,7 @@ export async function submitAdd(formData: FormData): Promise<SubmitAddResult> {
   }
 
   const created: SavedItem[] = []
+  let firstFileItemId: string | null = null
   const toSavedItem = (item: { regNo: string; title: string; type: ItemType }): SavedItem => ({
     regNo: item.regNo,
     title: item.title,
@@ -136,15 +137,13 @@ export async function submitAdd(formData: FormData): Promise<SubmitAddResult> {
 
     for (const { file, buffer, itemType, mime } of validatedFiles) {
       const title = file.name.replace(/\.[^.]+$/, '')
-      created.push(
-        toSavedItem(
-          await createFileItem({
-            ...shared,
-            title,
-            file: { buffer, filename: file.name, itemType, mime },
-          })
-        )
-      )
+      const fileItem = await createFileItem({
+        ...shared,
+        title,
+        file: { buffer, filename: file.name, itemType, mime },
+      })
+      if (firstFileItemId === null) firstFileItemId = fileItem.id
+      created.push(toSavedItem(fileItem))
     }
   } catch (error) {
     if (error instanceof InvalidReplacesError) {
@@ -166,5 +165,5 @@ export async function submitAdd(formData: FormData): Promise<SubmitAddResult> {
   }
 
   revalidatePath('/')
-  return { ok: true, createdCount: created.length, items: created }
+  return { ok: true, createdCount: created.length, items: created, firstFileItemId }
 }

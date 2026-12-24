@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { checkLinks, submitAdd, type LinkCheckResult, type SavedItem } from '@/app/(app)/add/actions'
 import { formatThaiDate } from '@/lib/buddhist-date'
 
@@ -63,6 +64,7 @@ const TYPE_STYLE: Record<SavedItem['type'], [string, string]> = {
 }
 
 export default function AddForm({ topics }: { topics: { id: string; name: string }[] }) {
+  const router = useRouter()
   const [links, setLinks] = useState('')
   const [found, setFound] = useState<LinkCheckResult[]>([])
   const [files, setFiles] = useState<File[]>([])
@@ -116,7 +118,7 @@ export default function AddForm({ topics }: { topics: { id: string; name: string
     })
   }
 
-  async function handleSubmit() {
+  async function handleSubmit(mode: 'save' | 'analyze') {
     setSubmitting(true)
     setError('')
 
@@ -132,6 +134,11 @@ export default function AddForm({ topics }: { topics: { id: string; name: string
       const result = await submitAdd(formData)
       if (!result.ok) {
         setError(result.error)
+        return
+      }
+
+      if (mode === 'analyze' && result.firstFileItemId) {
+        router.push(`/review/${result.firstFileItemId}`)
         return
       }
 
@@ -452,7 +459,7 @@ export default function AddForm({ topics }: { topics: { id: string; name: string
           <button
             type="button"
             disabled={submitting}
-            onClick={handleSubmit}
+            onClick={() => handleSubmit('save')}
             style={{ ...buttonBase, background: '#E6EAF3', color: 'var(--color-ink)' }}
           >
             บันทึกอย่างเดียว
@@ -460,7 +467,7 @@ export default function AddForm({ topics }: { topics: { id: string; name: string
           <button
             type="button"
             disabled={submitting}
-            onClick={handleSubmit}
+            onClick={() => handleSubmit('analyze')}
             style={{ ...buttonBase, background: 'var(--color-primary)', color: '#ffffff' }}
           >
             บันทึกและวิเคราะห์ไฟล์

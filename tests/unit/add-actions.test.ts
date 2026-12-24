@@ -92,6 +92,15 @@ describe('submitAdd', () => {
     expect(item).toMatchObject({ type: 'LINK', url: null })
   })
 
+  test('returns the first created file item id so the caller can route to its review page', async () => {
+    const topic = await prisma.topic.findFirstOrThrow()
+    const fd = new FormData()
+    fd.set('topicId', topic.id)
+    fd.append('files', new File([Buffer.from('%PDF-1.4')], 'a.pdf', { type: 'application/pdf' }))
+    const result = await submitAdd(fd)
+    expect(result).toMatchObject({ ok: true, firstFileItemId: expect.any(String) })
+  })
+
   test('returns a clear error, not a 500, when the session user no longer exists (e.g. dev DB reset)', async () => {
     const topic = await prisma.topic.findFirstOrThrow()
     vi.mocked(getServerSession).mockResolvedValue({ user: { id: 'does-not-exist' } } as any)
