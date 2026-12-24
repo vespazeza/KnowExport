@@ -19,4 +19,19 @@ describe('Sidebar', () => {
     render(<Sidebar activePath="/" logo={<div data-testid="logo-slot">logo</div>} />)
     expect(screen.getByTestId('logo-slot')).toBeInTheDocument()
   })
+
+  test('shows the settings link for an ADMIN but not for other roles', () => {
+    render(<Sidebar activePath="/" role="ADMIN" />)
+    expect(screen.getByRole('link', { name: 'ตั้งค่า' })).toBeInTheDocument()
+  })
+
+  test.each(['STAFF', 'REVIEWER'] as const)('hides the settings link for role %s', (role) => {
+    render(<Sidebar activePath="/" role={role} />)
+    expect(screen.queryByRole('link', { name: 'ตั้งค่า' })).not.toBeInTheDocument()
+  })
+
+  test('hides the settings link when no role is given', () => {
+    render(<Sidebar activePath="/" />)
+    expect(screen.queryByRole('link', { name: 'ตั้งค่า' })).not.toBeInTheDocument()
+  })
 })

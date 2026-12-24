@@ -9,5 +9,6 @@ describe('app route coverage', () => {
     expect(existsSync(resolve(appDir, 'review/page.tsx'))).toBe(true)
     expect(existsSync(resolve(appDir, 'publish/page.tsx'))).toBe(true)
     expect(existsSync(resolve(appDir, 'develop/page.tsx'))).toBe(true)
+    expect(existsSync(resolve(appDir, 'settings/page.tsx'))).toBe(true)
   })
 })

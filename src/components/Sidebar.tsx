@@ -1,7 +1,20 @@
+import type { Role } from '@prisma/client'
+
 type NavItem = {
   href: string
   label: string
   icon: React.ReactNode
+}
+
+const SETTINGS_NAV_ITEM: NavItem = {
+  href: '/settings',
+  label: 'ตั้งค่า',
+  icon: (
+    <>
+      <circle cx="12" cy="12" r="3.2" />
+      <path d="M12 3v2.4M12 18.6V21M4.4 7l2 1.2M17.6 15.8l2 1.2M4.4 17l2-1.2M17.6 8.2l2-1.2M3 12h2.4M18.6 12H21" />
+    </>
+  ),
 }
 
 const NAV_ITEMS: NavItem[] = [
@@ -55,13 +68,17 @@ function isActive(activePath: string, href: string): boolean {
 
 export default function Sidebar({
   activePath,
+  role,
   logo,
   footer,
 }: {
   activePath: string
+  role?: Role
   logo?: React.ReactNode
   footer?: React.ReactNode
 }) {
+  const navItems = role === 'ADMIN' ? [...NAV_ITEMS, SETTINGS_NAV_ITEM] : NAV_ITEMS
+
   return (
     <aside
       className="side"
@@ -78,7 +95,7 @@ export default function Sidebar({
     >
       {logo ? <div style={{ padding: '0 10px' }}>{logo}</div> : null}
       <nav aria-label="เมนูหลัก" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const active = isActive(activePath, item.href)
           return (
             <a
