@@ -389,7 +389,7 @@ export default function LibraryView({
       ) : null}
 
       <section aria-label="รายการในคลัง" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <div role="group" aria-label="หัวข้อ" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <div role="group" aria-label="ประเภทข้อมูล" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           <button
             type="button"
             onClick={() => setState((s) => ({ ...s, topicId: '' }))}
@@ -410,7 +410,7 @@ export default function LibraryView({
               color: state.topicId === '' ? '#ffffff' : 'var(--color-ink)',
             }}
           >
-            ทุกหัวข้อ
+            ทุกประเภทข้อมูล
             <span style={{ fontSize: 14, color: state.topicId === '' ? '#D5DAE5' : 'var(--color-ink-muted)' }}>
               {topics.reduce((sum, t) => sum + t.count, 0)}
             </span>
@@ -532,7 +532,7 @@ export default function LibraryView({
                       เรื่อง
                     </th>
                     <th scope="col" style={thStyle('16%')}>
-                      หัวข้อ
+                      ประเภทข้อมูล
                     </th>
                     <th scope="col" style={thStyle('15%')}>
                       สถานะ

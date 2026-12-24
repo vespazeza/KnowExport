@@ -6,6 +6,10 @@ import AddForm from '@/components/AddForm'
 export const instant = false
 
 export default async function AddPage() {
-  const topics = await prisma.topic.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' } })
+  const topics = await prisma.topic.findMany({
+    where: { active: true },
+    select: { id: true, name: true },
+    orderBy: { name: 'asc' },
+  })
   return <AddForm topics={topics} />
 }

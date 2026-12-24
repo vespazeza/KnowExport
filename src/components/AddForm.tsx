@@ -375,7 +375,7 @@ export default function AddForm({ topics }: { topics: { id: string; name: string
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: 20 }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <label htmlFor="tp" style={{ fontSize: 15, fontWeight: 600 }}>
-              หัวข้อ
+              ประเภทข้อมูล
             </label>
             <select id="tp" value={topicId} onChange={(e) => setTopicId(e.target.value)} style={inputStyle}>
               {topics.map((t) => (

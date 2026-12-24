@@ -85,7 +85,7 @@ export async function submitAdd(formData: FormData): Promise<SubmitAddResult> {
   const topicId = formData.get('topicId') as string
   const topic = await prisma.topic.findUnique({ where: { id: topicId } })
   if (!topic) {
-    return { ok: false, error: 'ไม่พบหัวข้อที่เลือก กรุณาเลือกใหม่' }
+    return { ok: false, error: 'ไม่พบประเภทข้อมูลที่เลือก กรุณาเลือกใหม่' }
   }
 
   const agency = (formData.get('agency') as string | null) || undefined
