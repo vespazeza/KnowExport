@@ -1,0 +1,94 @@
+'use server'
+
+import { Prisma } from '@prisma/client'
+import { getServerSession } from 'next-auth'
+import { revalidatePath } from 'next/cache'
+import { authOptions } from '@/lib/auth'
+import { prisma } from '@/lib/prisma'
+import { recordAudit } from '@/lib/audit'
+
+export type ActionResult = { ok: true } | { ok: false; error: string }
+
+async function requireAdmin(): Promise<{ ok: true; userId: string } | { ok: false; error: string }> {
+  const session = await getServerSession(authOptions)
+  if (session?.user?.role !== 'ADMIN') {
+    return { ok: false, error: 'ไม่มีสิทธิ์ดำเนินการ' }
+  }
+  return { ok: true, userId: session.user.id }
+}
+
+function isUniqueNameConflict(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
+}
+
+export async function createTopic(nameRaw: string): Promise<ActionResult> {
+  const admin = await requireAdmin()
+  if (!admin.ok) return admin
+
+  const name = nameRaw.trim()
+  if (!name) return { ok: false, error: 'กรุณาระบุชื่อประเภทข้อมูล' }
+
+  let topic
+  try {
+    topic = await prisma.topic.create({ data: { name } })
+  } catch (error) {
+    if (isUniqueNameConflict(error)) return { ok: false, error: 'มีชื่อนี้อยู่แล้ว' }
+    throw error
+  }
+
+  await recordAudit({ userId: admin.userId, action: 'เพิ่มประเภทข้อมูล', detail: { topicId: topic.id, name } })
+  revalidatePath('/settings')
+  revalidatePath('/add')
+  return { ok: true }
+}
+
+export async function renameTopic(id: string, nameRaw: string): Promise<ActionResult> {
+  const admin = await requireAdmin()
+  if (!admin.ok) return admin
+
+  const name = nameRaw.trim()
+  if (!name) return { ok: false, error: 'กรุณาระบุชื่อประเภทข้อมูล' }
+
+  try {
+    await prisma.topic.update({ where: { id }, data: { name } })
+  } catch (error) {
+    if (isUniqueNameConflict(error)) return { ok: false, error: 'มีชื่อนี้อยู่แล้ว' }
+    throw error
+  }
+
+  await recordAudit({ userId: admin.userId, action: 'แก้ชื่อประเภทข้อมูล', detail: { topicId: id, name } })
+  revalidatePath('/settings')
+  revalidatePath('/add')
+  return { ok: true }
+}
+
+export async function deleteTopic(id: string): Promise<ActionResult> {
+  const admin = await requireAdmin()
+  if (!admin.ok) return admin
+
+  const itemCount = await prisma.item.count({ where: { topicId: id } })
+  if (itemCount > 0) {
+    return { ok: false, error: `มีรายการผูกอยู่ ${itemCount} รายการ ลบไม่ได้ กรุณาปิดการใช้งานแทน` }
+  }
+
+  await prisma.topic.delete({ where: { id } })
+  await recordAudit({ userId: admin.userId, action: 'ลบประเภทข้อมูล', detail: { topicId: id } })
+  revalidatePath('/settings')
+  revalidatePath('/add')
+  return { ok: true }
+}
+
+export async function setTopicActive(id: string, active: boolean): Promise<ActionResult> {
+  const admin = await requireAdmin()
+  if (!admin.ok) return admin
+
+  await prisma.topic.update({ where: { id }, data: { active } })
+  await recordAudit({
+    userId: admin.userId,
+    action: active ? 'เปิดการใช้งานประเภทข้อมูล' : 'ปิดการใช้งานประเภทข้อมูล',
+    detail: { topicId: id },
+  })
+  revalidatePath('/settings')
+  revalidatePath('/add')
+  return { ok: true }
+}

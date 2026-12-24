@@ -1,0 +1,80 @@
+// @vitest-environment node
+//
+// Same realm note as tests/unit/add-actions.test.ts.
+import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { getServerSession } from 'next-auth'
+import { prisma } from '@/lib/prisma'
+import { runSeed } from '../../prisma/seed'
+import { resetDb } from '../helpers/reset-db'
+import { createLinkItem } from '@/lib/items'
+import { createTopic, renameTopic, deleteTopic, setTopicActive } from '@/app/(app)/settings/actions'
+
+vi.mock('next-auth', () => ({ getServerSession: vi.fn() }))
+vi.mock('@/lib/auth', () => ({ authOptions: {} }))
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
+
+beforeEach(async () => {
+  await resetDb(prisma)
+  await runSeed(prisma)
+})
+
+async function asAdmin() {
+  const admin = await prisma.user.findFirstOrThrow()
+  vi.mocked(getServerSession).mockResolvedValue({ user: { id: admin.id, role: 'ADMIN' } } as any)
+  return admin
+}
+
+describe('settings actions', () => {
+  test('rejects a non-ADMIN session', async () => {
+    vi.mocked(getServerSession).mockResolvedValue({ user: { id: 'x', role: 'STAFF' } } as any)
+    const result = await createTopic('ทดสอบ')
+    expect(result).toMatchObject({ ok: false })
+    expect(await prisma.topic.findUnique({ where: { name: 'ทดสอบ' } })).toBeNull()
+  })
+
+  test('creates a topic that defaults to active', async () => {
+    await asAdmin()
+    const result = await createTopic('ประกันสังคม')
+    expect(result).toMatchObject({ ok: true })
+    const topic = await prisma.topic.findUniqueOrThrow({ where: { name: 'ประกันสังคม' } })
+    expect(topic.active).toBe(true)
+  })
+
+  test('rejects renaming to a name that already exists', async () => {
+    await asAdmin()
+    const a = await prisma.topic.create({ data: { name: 'เอ' } })
+    await prisma.topic.create({ data: { name: 'บี' } })
+    const result = await renameTopic(a.id, 'บี')
+    expect(result).toMatchObject({ ok: false })
+    expect((await prisma.topic.findUniqueOrThrow({ where: { id: a.id } })).name).toBe('เอ')
+  })
+
+  test('blocks deleting a topic that still has items, with a clear error', async () => {
+    const admin = await asAdmin()
+    const topic = await prisma.topic.findFirstOrThrow()
+    await createLinkItem({ url: 'https://example.com/settings-test', title: 't', topicId: topic.id, createdById: admin.id })
+
+    const result = await deleteTopic(topic.id)
+    expect(result).toMatchObject({ ok: false })
+    expect(await prisma.topic.findUnique({ where: { id: topic.id } })).not.toBeNull()
+  })
+
+  test('deletes a topic with no items', async () => {
+    await asAdmin()
+    const topic = await prisma.topic.create({ data: { name: 'ไม่มีใครใช้' } })
+    const result = await deleteTopic(topic.id)
+    expect(result).toMatchObject({ ok: true })
+    expect(await prisma.topic.findUnique({ where: { id: topic.id } })).toBeNull()
+  })
+
+  test('setTopicActive(false) hides it without touching its items', async () => {
+    const admin = await asAdmin()
+    const topic = await prisma.topic.create({ data: { name: 'หัวข้อมีรายการ' } })
+    await createLinkItem({ url: 'https://example.com/settings-test-2', title: 't', topicId: topic.id, createdById: admin.id })
+
+    const result = await setTopicActive(topic.id, false)
+    expect(result).toMatchObject({ ok: true })
+    expect((await prisma.topic.findUniqueOrThrow({ where: { id: topic.id } })).active).toBe(false)
+    expect(await prisma.item.count({ where: { topicId: topic.id } })).toBe(1)
+  })
+})

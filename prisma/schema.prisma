@@ -50,9 +50,10 @@ model User {
 }
 
 model Topic {
-  id    String @id @default(cuid())
-  name  String @unique
-  items Item[]
+  id     String  @id @default(cuid())
+  name   String  @unique
+  active Boolean @default(true)
+  items  Item[]
 }
 
 // One row per พ.ศ. year; reg_no generation (phase 2) increments this inside a transaction.
