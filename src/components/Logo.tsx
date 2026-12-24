@@ -21,7 +21,19 @@ export default function Logo() {
         <span style={{ fontSize: 18, lineHeight: 1.3, fontWeight: 700 }}>
           คลังความรู้
           <br />
-          ส่งออก
+          ส่งออก{' '}
+          <span
+            style={{
+              fontSize: 11,
+              fontWeight: 700,
+              verticalAlign: 'middle',
+              padding: '1px 6px',
+              borderRadius: 6,
+              background: 'rgba(255,255,255,.18)',
+            }}
+          >
+            V1
+          </span>
         </span>
         {agencyName ? (
           <span className="muted" style={{ fontSize: 13 }}>{agencyName}</span>
