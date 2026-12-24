@@ -10,7 +10,8 @@ export default function Logo() {
         <path d="M11 27V13h11M11 20h9" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
         <path
           d="M21 27l8-8M23 18.5h6.5V25"
-          stroke="#FFD45C"
+          stroke="#ffffff"
+          strokeOpacity=".7"
           strokeWidth="3"
           strokeLinecap="round"
           strokeLinejoin="round"

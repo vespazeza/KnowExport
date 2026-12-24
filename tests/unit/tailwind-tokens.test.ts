@@ -6,7 +6,7 @@ const css = readFileSync(resolve(__dirname, '../../src/app/globals.css'), 'utf8'
 
 describe('design tokens', () => {
   test('colors match the spec', () => {
-    expect(css).toMatch(/--color-primary:\s*#2446E8/i)
+    expect(css).toMatch(/--color-primary:\s*#7A1A35/i)
     expect(css).toMatch(/--color-ink:\s*#101828/i)
     expect(css).toMatch(/--color-ink-muted:\s*#4B5768/i)
     expect(css).toMatch(/--color-surface:\s*#F3F5F9/i)

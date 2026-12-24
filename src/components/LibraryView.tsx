@@ -34,9 +34,9 @@ const STATUS_LABEL: Record<ItemStatus, string> = {
 const STATUS_DOT: Record<ItemStatus, string> = {
   PENDING_ANALYSIS: '#8A94A6',
   PENDING_REVIEW: '#E8590C',
-  REVIEWED: '#2446E8',
+  REVIEWED: '#7A1A35',
   PUBLISHED: '#0B8F55',
-  LINK_SAVED: '#2446E8',
+  LINK_SAVED: '#7A1A35',
 }
 const STATUS_FILTER_OPTIONS: ItemStatus[] = ['PENDING_ANALYSIS', 'PENDING_REVIEW', 'PUBLISHED', 'LINK_SAVED']
 const KIND_FILTER_OPTIONS: ItemType[] = ['LINK', 'PDF', 'WORD', 'EXCEL']
@@ -126,144 +126,66 @@ export default function LibraryView({
         gap: 32,
       }}
     >
-      <div
-        className="hero"
-        style={{
-          position: 'relative',
-          overflow: 'hidden',
-          boxSizing: 'border-box',
-          minHeight: 540,
-          borderRadius: 36,
-          background: '#111C4E',
-          color: '#ffffff',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'flex-start',
-          gap: 20,
-        }}
-      >
-        <svg
-          className="globe"
-          width="520"
-          height="520"
-          viewBox="0 0 230 230"
-          fill="none"
-          stroke="#ffffff"
-          strokeOpacity=".24"
-          strokeWidth="1.2"
-          aria-hidden="true"
-          style={{ position: 'absolute', right: -40, top: 36, borderRadius: '50%', background: '#2446E8' }}
-        >
-          <circle cx="115" cy="115" r="113" />
-          <ellipse cx="115" cy="115" rx="76" ry="113" />
-          <ellipse cx="115" cy="115" rx="36" ry="113" />
-          <path d="M115 2v226M2 115h226M16 60h198M16 170h198" />
-        </svg>
-        <svg
-          width="520"
-          height="520"
-          viewBox="0 0 520 520"
-          fill="none"
-          aria-hidden="true"
-          style={{ position: 'absolute', right: -40, top: 36 }}
-        >
-          <g className="route" stroke="#FFD45C" strokeWidth="3" strokeLinecap="round" strokeDasharray="2 10">
-            <path d="M96 190C160 40 340 30 430 150" />
-            <path d="M96 190C190 120 270 140 320 220" />
-          </g>
-          <g fill="#FFD45C">
-            <circle cx="96" cy="190" r="9" />
-            <circle cx="430" cy="150" r="9" />
-            <circle cx="320" cy="220" r="9" />
-          </g>
-        </svg>
-        <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 78, background: '#0B1336' }} />
-        <svg
-          className="ship"
-          width="470"
-          viewBox="0 0 560 230"
-          fill="none"
-          aria-hidden="true"
-          style={{ position: 'absolute', right: 24, bottom: 34, maxWidth: 'calc(100% - 48px)', height: 'auto' }}
-        >
-          <path d="M62 140V46h62v94z" fill="#ffffff" />
-          <path d="M50 46h86v12H50zM84 46V16h20v30z" fill="#C9D2F5" />
-          <path d="M72 68h42v12H72zM72 90h42v8H72zM72 108h42v8H72z" fill="#111C4E" />
-          <path d="M140 112h58v26h-58zM202 84h58v26h-58zM264 28h58v26h-58zM326 112h58v26h-58zM388 84h58v26h-58z" fill="#F2774B" />
-          <path d="M140 84h58v26h-58zM202 28h58v26h-58zM264 112h58v26h-58zM326 56h58v26h-58zM450 112h58v26h-58z" fill="#ffffff" />
-          <path d="M140 56h58v26h-58zM202 112h58v26h-58zM264 84h58v26h-58zM388 112h58v26h-58z" fill="#8FA8FF" />
-          <path d="M202 56h58v26h-58zM264 56h58v26h-58zM326 84h58v26h-58z" fill="#7ED9AC" />
-          <path d="M8 140h544l-44 76H48z" fill="#FFD45C" />
-          <path d="M31 184h495l-18 32H48z" fill="#E8590C" />
-          <path d="M440 160h56" stroke="#111C4E" strokeWidth="6" strokeLinecap="round" />
-        </svg>
-        <svg width="100%" height="46" aria-hidden="true" style={{ position: 'absolute', left: 0, bottom: 0 }}>
-          <defs>
-            <pattern id="sea" width="80" height="46" patternUnits="userSpaceOnUse">
-              <path d="M0 10Q20 0 40 10T80 10V46H0z" fill="#0B1336" />
-              <path d="M0 10Q20 0 40 10T80 10M0 28Q20 20 40 28T80 28" fill="none" stroke="#4A5A9E" strokeWidth="2" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="46" fill="url(#sea)" />
-        </svg>
-        <div style={{ position: 'relative', minWidth: 0, flex: '0 0 auto', width: '100%', maxWidth: 600, display: 'flex', flexDirection: 'column', gap: 22 }}>
-          <h1 style={{ margin: 0, fontSize: 'clamp(40px, 4.6vw, 66px)', lineHeight: 1.25, fontWeight: 800 }}>วันนี้ค้นเรื่องส่งออกอะไรดี</h1>
-          <div style={{ position: 'relative', maxWidth: 720 }}>
-            <label htmlFor="q" style={{ position: 'absolute', left: 20, top: 18, display: 'flex', color: 'var(--color-ink-muted)' }} aria-label="ค้นในคลัง">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="6.5" />
-                <path d="M16 16l4.5 4.5" />
-              </svg>
-            </label>
-            <input
-              id="q"
-              type="search"
-              value={state.q}
-              onChange={(e) => setState((s) => ({ ...s, q: e.target.value }))}
-              placeholder="ชื่อเรื่อง หน่วยงาน หรือเลขทะเบียน"
-              style={{
-                boxSizing: 'border-box',
-                width: '100%',
-                minHeight: 60,
-                padding: '12px 20px 12px 56px',
-                border: 0,
-                borderRadius: 18,
-                background: '#ffffff',
-                boxShadow: '0 1px 2px rgba(16,24,40,.08), 0 8px 24px rgba(16,24,40,.06)',
-                color: 'var(--color-ink)',
-                fontFamily: 'Sarabun, Tahoma, sans-serif',
-                fontSize: 18,
-              }}
-            />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '16px 32px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <h1 style={{ margin: 0, fontSize: 'clamp(28px, 3.4vw, 36px)', lineHeight: 1.35, fontWeight: 700 }}>คลังข้อมูล</h1>
+            <p style={{ margin: 0, color: 'var(--color-ink-muted)' }}>ค้นหาและติดตามประกาศทั้งหมดในคลัง</p>
           </div>
+          <a
+            href="/add"
+            style={{
+              boxSizing: 'border-box',
+              minHeight: 48,
+              padding: '0 22px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 10,
+              border: 0,
+              borderRadius: 'var(--radius-control)',
+              fontFamily: 'Sarabun, Tahoma, sans-serif',
+              fontSize: 16,
+              fontWeight: 600,
+              cursor: 'pointer',
+              textDecoration: 'none',
+              background: 'var(--color-primary)',
+              color: '#ffffff',
+            }}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: '0 0 auto' }}>
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            เพิ่มข้อมูล
+          </a>
         </div>
-        <a
-          href="/add"
-          style={{
-            position: 'relative',
-            boxSizing: 'border-box',
-            minHeight: 60,
-            padding: '8px 26px',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 10,
-            border: 0,
-            borderRadius: 18,
-            fontFamily: 'Sarabun, Tahoma, sans-serif',
-            fontSize: 16,
-            fontWeight: 600,
-            cursor: 'pointer',
-            textDecoration: 'none',
-            background: '#FFD45C',
-            color: '#101828',
-          }}
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: '0 0 auto' }}>
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-          เพิ่มลิงก์หรือไฟล์
-        </a>
+        <div style={{ position: 'relative', maxWidth: 480 }}>
+          <label htmlFor="q" style={{ position: 'absolute', left: 16, top: 13, display: 'flex', color: 'var(--color-ink-muted)' }} aria-label="ค้นในคลัง">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l4.5 4.5" />
+            </svg>
+          </label>
+          <input
+            id="q"
+            type="search"
+            value={state.q}
+            onChange={(e) => setState((s) => ({ ...s, q: e.target.value }))}
+            placeholder="ชื่อเรื่อง หน่วยงาน หรือเลขทะเบียน"
+            style={{
+              boxSizing: 'border-box',
+              width: '100%',
+              minHeight: 48,
+              padding: '10px 16px 10px 46px',
+              border: '1px solid #E4E8F0',
+              borderRadius: 'var(--radius-control)',
+              background: '#ffffff',
+              color: 'var(--color-ink)',
+              fontFamily: 'Sarabun, Tahoma, sans-serif',
+              fontSize: 16,
+            }}
+          />
+        </div>
       </div>
 
       {loadError ? (
@@ -278,108 +200,51 @@ export default function LibraryView({
           style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: 16 }}
         >
           {pendingReview ? (
-            <a
-              href={`/review/${pendingReview.id}`}
-              style={{
-                position: 'relative',
-                overflow: 'hidden',
-                boxSizing: 'border-box',
-                minHeight: 196,
-                padding: 24,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                gap: 18,
-                borderRadius: 'var(--radius-card)',
-                background: '#2446E8',
-                color: '#ffffff',
-                textDecoration: 'none',
-              }}
-            >
-              <svg
-                className="globe"
-                width="230"
-                height="230"
-                viewBox="0 0 230 230"
-                fill="none"
-                stroke="#ffffff"
-                strokeOpacity=".22"
-                strokeWidth="1.5"
-                aria-hidden="true"
-                style={{ position: 'absolute', right: -112, bottom: -136 }}
-              >
-                <circle cx="115" cy="115" r="113" />
-                <ellipse cx="115" cy="115" rx="76" ry="113" />
-                <ellipse cx="115" cy="115" rx="36" ry="113" />
-                <path d="M115 2v226M2 115h226M16 60h198M16 170h198" />
-              </svg>
-              <span style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span style={{ fontSize: 15 }}>รอคุณตรวจ</span>
-                <strong style={{ fontSize: 24, lineHeight: 1.45, fontWeight: 700 }}>{pendingReview.title}</strong>
+            <a href={`/review/${pendingReview.id}`} style={taskCardStyle}>
+              <span style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 15, color: 'var(--color-ink-muted)' }}>
+                  <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: 99, background: '#E8590C' }} />
+                  รอคุณตรวจ
+                </span>
+                <strong style={{ fontSize: 21, lineHeight: 1.45, fontWeight: 700 }}>{pendingReview.title}</strong>
               </span>
-              <span style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 16, fontWeight: 600 }}>
+              <span style={taskCardLinkStyle}>
                 ตรวจสรุป
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: '0 0 auto' }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: '0 0 auto' }}>
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
               </span>
             </a>
           ) : null}
           {pendingAnalysis ? (
-            <a
-              href={`/review/${pendingAnalysis.id}`}
-              style={{
-                background: '#FFD45C',
-                borderRadius: 'var(--radius-card)',
-                boxShadow: '0 1px 2px rgba(16,24,40,.05), 0 10px 28px rgba(16,24,40,.05)',
-                boxSizing: 'border-box',
-                minHeight: 196,
-                padding: 24,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                gap: 18,
-                color: '#101828',
-                textDecoration: 'none',
-              }}
-            >
+            <a href={`/review/${pendingAnalysis.id}`} style={taskCardStyle}>
               <span style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span style={{ fontSize: 15, color: '#36425A' }}>รอวิเคราะห์</span>
-                <strong style={{ fontSize: 24, lineHeight: 1.45, fontWeight: 700 }}>{pendingAnalysis.title}</strong>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 15, color: 'var(--color-ink-muted)' }}>
+                  <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: 99, background: '#8A94A6' }} />
+                  รอวิเคราะห์
+                </span>
+                <strong style={{ fontSize: 21, lineHeight: 1.45, fontWeight: 700 }}>{pendingAnalysis.title}</strong>
               </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 16, fontWeight: 600, color: '#101828' }}>
+              <span style={taskCardLinkStyle}>
                 เริ่มวิเคราะห์
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: '0 0 auto' }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: '0 0 auto' }}>
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
               </span>
             </a>
           ) : null}
           {latestMedia ? (
-            <a
-              href={`/publish/${latestMedia.itemId}`}
-              style={{
-                background: '#CFF1DF',
-                borderRadius: 'var(--radius-card)',
-                boxShadow: '0 1px 2px rgba(16,24,40,.05), 0 10px 28px rgba(16,24,40,.05)',
-                boxSizing: 'border-box',
-                minHeight: 196,
-                padding: 24,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                gap: 18,
-                color: '#101828',
-                textDecoration: 'none',
-              }}
-            >
+            <a href={`/publish/${latestMedia.itemId}`} style={taskCardStyle}>
               <span style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span style={{ fontSize: 15, color: 'var(--color-ink-muted)' }}>สื่อที่เผยแพร่ล่าสุด</span>
-                <strong style={{ fontSize: 24, lineHeight: 1.45, fontWeight: 700 }}>{latestMedia.title}</strong>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 15, color: 'var(--color-ink-muted)' }}>
+                  <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: 99, background: '#0B8F55' }} />
+                  สื่อที่เผยแพร่ล่าสุด
+                </span>
+                <strong style={{ fontSize: 21, lineHeight: 1.45, fontWeight: 700 }}>{latestMedia.title}</strong>
               </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 16, fontWeight: 600, color: '#101828' }}>
+              <span style={taskCardLinkStyle}>
                 นำไปใช้ซ้ำ
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: '0 0 auto' }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: '0 0 auto' }}>
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
               </span>
@@ -594,8 +459,8 @@ export default function LibraryView({
                                 minHeight: 44,
                                 padding: '0 16px',
                                 borderRadius: 12,
-                                background: '#EDF1FF',
-                                color: '#1D3AC4',
+                                background: '#F4E7EC',
+                                color: 'var(--color-primary)',
                                 fontWeight: 600,
                                 textDecoration: 'none',
                                 whiteSpace: 'nowrap',
@@ -687,6 +552,30 @@ export default function LibraryView({
       </section>
     </main>
   )
+}
+
+const taskCardStyle: React.CSSProperties = {
+  boxSizing: 'border-box',
+  minHeight: 164,
+  padding: 24,
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'space-between',
+  gap: 18,
+  borderRadius: 'var(--radius-card)',
+  background: '#ffffff',
+  boxShadow: '0 1px 2px rgba(16,24,40,.05), 0 10px 28px rgba(16,24,40,.05)',
+  color: 'var(--color-ink)',
+  textDecoration: 'none',
+}
+
+const taskCardLinkStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 8,
+  fontSize: 16,
+  fontWeight: 600,
+  color: 'var(--color-primary)',
 }
 
 function segmentStyle(on: boolean): React.CSSProperties {
