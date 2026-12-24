@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi, beforeEach } from 'vitest'
 import AddForm from '@/components/AddForm'
@@ -49,6 +49,39 @@ describe('AddForm', () => {
     expect(await screen.findByText('ตัวอย่างลิงก์')).toBeInTheDocument()
     expect(screen.getByText(/KB-2569-0001/)).toBeInTheDocument()
     expect(push).not.toHaveBeenCalled()
+  })
+
+  test('removes a line from the textarea when its "ลบ" button is clicked', async () => {
+    vi.mocked(checkLinks).mockImplementation(async (raw) =>
+      raw
+        .split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean)
+        .map((host) => ({ host, ok: true, note: 'ลิงก์ใหม่' }))
+    )
+    const user = userEvent.setup()
+    render(<AddForm topics={topics} />)
+
+    const textarea = screen.getByLabelText('หนึ่งบรรทัดต่อหนึ่งรายการ ใส่ลิงก์หรือข้อความอื่นก็ได้ ระบบเทียบให้ว่าเคยเก็บแล้วหรือยัง')
+    // A single fireEvent.change (vs. char-by-char userEvent.type) sets the
+    // final value in one onChange, so exactly one debounced checkLinks call
+    // gets scheduled — typing keystroke-by-keystroke under real timers can
+    // let more than one in-flight call resolve out of order under load,
+    // which is a pre-existing race in the debounce effect, not something
+    // this test is meant to exercise.
+    fireEvent.change(textarea, { target: { value: 'https://a.example.com\nhttps://b.example.com' } })
+
+    expect(await screen.findByText('https://a.example.com', { selector: 'span' })).toBeInTheDocument()
+    expect(screen.getByText('https://b.example.com', { selector: 'span' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'ลบ https://a.example.com' }))
+
+    await waitFor(() => expect(screen.queryByText('https://a.example.com', { selector: 'span' })).not.toBeInTheDocument())
+    // Scoped to the preview <span> — once only "https://b.example.com" is
+    // left, the textarea's own value also happens to equal that string, so
+    // an unscoped getByText would (correctly) complain about matching both.
+    expect(screen.getByText('https://b.example.com', { selector: 'span' })).toBeInTheDocument()
+    expect(textarea).toHaveValue('https://b.example.com')
   })
 
   test('does not crash with an unhandled rejection when the debounced link check fails', async () => {

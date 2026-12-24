@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import type { ItemStatus, ItemType } from '@prisma/client'
 import { formatThaiDate } from '@/lib/buddhist-date'
-import { deleteItemAction, searchItemsAction } from '@/app/(app)/search-action'
+import { deleteItemAction, getFileViewUrlAction, searchItemsAction, updateItemAction } from '@/app/(app)/search-action'
 import type { ItemRow } from '@/lib/items'
 
 type FilterState = { q: string; topicId: string; type: string; status: string }
@@ -26,6 +26,8 @@ const KIND_STYLE: Record<ItemType, [string, string]> = {
 }
 const STATUS_LABEL: Record<ItemStatus, string> = {
   PENDING_ANALYSIS: 'รอวิเคราะห์',
+  ANALYZING: 'กำลังวิเคราะห์',
+  ANALYSIS_FAILED: 'วิเคราะห์ไม่สำเร็จ',
   PENDING_REVIEW: 'รอตรวจ',
   REVIEWED: 'ตรวจแล้ว',
   PUBLISHED: 'เผยแพร่แล้ว',
@@ -33,6 +35,8 @@ const STATUS_LABEL: Record<ItemStatus, string> = {
 }
 const STATUS_DOT: Record<ItemStatus, string> = {
   PENDING_ANALYSIS: '#8A94A6',
+  ANALYZING: '#E8590C',
+  ANALYSIS_FAILED: '#9B2412',
   PENDING_REVIEW: '#E8590C',
   REVIEWED: '#7A1A35',
   PUBLISHED: '#0B8F55',
@@ -41,11 +45,15 @@ const STATUS_DOT: Record<ItemStatus, string> = {
 const STATUS_FILTER_OPTIONS: ItemStatus[] = ['PENDING_ANALYSIS', 'PENDING_REVIEW', 'PUBLISHED', 'LINK_SAVED']
 const KIND_FILTER_OPTIONS: ItemType[] = ['LINK', 'PDF', 'WORD', 'EXCEL']
 
-function rowAction(row: ItemRow): { href: string | null; label: string } {
-  if (row.type === 'LINK') return row.url ? { href: row.url, label: 'เปิดลิงก์' } : { href: null, label: 'ไม่มีลิงก์' }
-  if (row.status === 'PUBLISHED') return { href: `/publish/${row.id}`, label: 'ดูสื่อ' }
-  if (row.status === 'PENDING_ANALYSIS') return { href: `/review/${row.id}`, label: 'วิเคราะห์' }
-  return { href: `/review/${row.id}`, label: 'ตรวจสรุป' }
+function rowAction(row: ItemRow): { href: string | null; label: string; external: boolean } {
+  if (row.type === 'LINK') {
+    return row.url
+      ? { href: row.url, label: 'เปิดลิงก์', external: true }
+      : { href: null, label: 'ไม่มีลิงก์', external: false }
+  }
+  if (row.status === 'PUBLISHED') return { href: `/publish/${row.id}`, label: 'ดูสื่อ', external: false }
+  if (row.status === 'PENDING_ANALYSIS') return { href: `/review/${row.id}`, label: 'วิเคราะห์', external: false }
+  return { href: `/review/${row.id}`, label: 'ตรวจสรุป', external: false }
 }
 
 function rowSource(row: ItemRow): string {
@@ -66,7 +74,7 @@ export default function LibraryView({
   pendingReview,
   pendingAnalysis,
   latestMedia,
-  canDelete,
+  canManage,
 }: {
   topics: { id: string; name: string; count: number }[]
   initialRows: ItemRow[]
@@ -74,7 +82,7 @@ export default function LibraryView({
   pendingReview: { id: string; title: string } | null
   pendingAnalysis: { id: string; title: string } | null
   latestMedia: { itemId: string; title: string } | null
-  canDelete: boolean
+  canManage: boolean
 }) {
   const [state, setState] = useState<FilterState>({ q: '', topicId: '', type: '', status: '' })
   const [rows, setRows] = useState(initialRows)
@@ -82,6 +90,14 @@ export default function LibraryView({
   const [page, setPage] = useState(1)
   const [loadError, setLoadError] = useState('')
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [viewingId, setViewingId] = useState<string | null>(null)
+
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editingTitle, setEditingTitle] = useState('')
+  const [editingTopicId, setEditingTopicId] = useState('')
+  const [editingAgency, setEditingAgency] = useState('')
+  const [editingAnnouncedAt, setEditingAnnouncedAt] = useState('')
+  const [savingEdit, setSavingEdit] = useState(false)
 
   async function handleDelete(row: ItemRow) {
     if (!window.confirm(`ลบ "${row.title}" (${row.regNo}) ออกจากคลัง? การลบนี้ย้อนกลับไม่ได้`)) return
@@ -99,6 +115,68 @@ export default function LibraryView({
       setLoadError('ลบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง')
     } finally {
       setDeletingId(null)
+    }
+  }
+
+  function startEdit(row: ItemRow) {
+    setLoadError('')
+    setEditingId(row.id)
+    setEditingTitle(row.title)
+    setEditingTopicId(row.topicId)
+    setEditingAgency(row.agency ?? '')
+    setEditingAnnouncedAt(row.announcedAt ? new Date(row.announcedAt).toISOString().slice(0, 10) : '')
+  }
+
+  async function handleSaveEdit(id: string) {
+    setSavingEdit(true)
+    setLoadError('')
+    try {
+      const result = await updateItemAction(id, {
+        title: editingTitle,
+        topicId: editingTopicId,
+        agency: editingAgency,
+        announcedAt: editingAnnouncedAt,
+      })
+      if (!result.ok) {
+        setLoadError(result.error)
+        return
+      }
+      setRows((prev) =>
+        prev.map((r) =>
+          r.id === id
+            ? {
+                ...r,
+                title: editingTitle,
+                topicId: editingTopicId,
+                topic: topics.find((t) => t.id === editingTopicId) ?? r.topic,
+                agency: editingAgency.trim() || null,
+                announcedAt: editingAnnouncedAt ? new Date(editingAnnouncedAt) : null,
+              }
+            : r
+        )
+      )
+      setEditingId(null)
+    } catch {
+      setLoadError('บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง')
+    } finally {
+      setSavingEdit(false)
+    }
+  }
+
+  async function handleViewFile(row: ItemRow) {
+    setLoadError('')
+    setViewingId(row.id)
+    try {
+      const result = await getFileViewUrlAction(row.id)
+      if (!result.ok) {
+        setLoadError(result.error)
+        return
+      }
+      window.open(result.url, '_blank', 'noopener,noreferrer')
+    } catch {
+      setLoadError('เปิดไฟล์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง')
+    } finally {
+      setViewingId(null)
     }
   }
 
@@ -404,6 +482,7 @@ export default function LibraryView({
                   {rows.map((row) => {
                     const action = rowAction(row)
                     const [bg, fg] = KIND_STYLE[row.type]
+                    const editing = editingId === row.id
                     return (
                       <tr key={row.id}>
                         <td style={tdStyle}>
@@ -427,12 +506,58 @@ export default function LibraryView({
                           </span>
                         </td>
                         <th scope="row" style={{ ...tdStyle, textAlign: 'left', fontWeight: 400 }}>
-                          <span style={{ display: 'block', fontSize: 16, fontWeight: 600 }}>{row.title}</span>
-                          <span style={{ display: 'block', fontSize: 14, color: 'var(--color-ink-muted)' }}>
-                            {rowSource(row)} · {row.regNo} · {formatThaiDate(row.announcedAt ?? row.createdAt)}
-                          </span>
+                          {editing ? (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 220 }}>
+                              <input
+                                type="text"
+                                aria-label={`แก้ชื่อเรื่อง ${row.title}`}
+                                value={editingTitle}
+                                onChange={(e) => setEditingTitle(e.target.value)}
+                                style={{ ...rowInputStyle }}
+                              />
+                              <input
+                                type="text"
+                                aria-label={`แก้หน่วยงานที่ออก ${row.title}`}
+                                placeholder="หน่วยงานที่ออก"
+                                value={editingAgency}
+                                onChange={(e) => setEditingAgency(e.target.value)}
+                                style={{ ...rowInputStyle }}
+                              />
+                              <input
+                                type="date"
+                                aria-label={`แก้วันที่ประกาศ ${row.title}`}
+                                value={editingAnnouncedAt}
+                                onChange={(e) => setEditingAnnouncedAt(e.target.value)}
+                                style={{ ...rowInputStyle }}
+                              />
+                            </div>
+                          ) : (
+                            <>
+                              <span style={{ display: 'block', fontSize: 16, fontWeight: 600 }}>{row.title}</span>
+                              <span style={{ display: 'block', fontSize: 14, color: 'var(--color-ink-muted)' }}>
+                                {rowSource(row)} · {row.regNo} · {formatThaiDate(row.announcedAt ?? row.createdAt)}
+                              </span>
+                            </>
+                          )}
                         </th>
-                        <td style={tdStyle}>{row.topic.name}</td>
+                        <td style={tdStyle}>
+                          {editing ? (
+                            <select
+                              aria-label={`แก้ประเภทข้อมูล ${row.title}`}
+                              value={editingTopicId}
+                              onChange={(e) => setEditingTopicId(e.target.value)}
+                              style={{ ...rowInputStyle }}
+                            >
+                              {topics.map((t) => (
+                                <option key={t.id} value={t.id}>
+                                  {t.name}
+                                </option>
+                              ))}
+                            </select>
+                          ) : (
+                            row.topic.name
+                          )}
+                        </td>
                         <td style={tdStyle}>
                           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}>
                             <span
@@ -443,68 +568,85 @@ export default function LibraryView({
                           </span>
                         </td>
                         <td style={{ ...tdStyle, textAlign: 'right' }}>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                            {action.href ? (
-                              <a
-                                href={action.href}
-                                aria-label={`${action.label} ${row.title}`}
-                                style={{
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  minHeight: 44,
-                                  padding: '0 16px',
-                                  borderRadius: 12,
-                                  background: '#F4E7EC',
-                                  color: 'var(--color-primary)',
-                                  fontWeight: 600,
-                                  textDecoration: 'none',
-                                  whiteSpace: 'nowrap',
-                                }}
-                              >
-                                {action.label}
-                              </a>
+                          <span style={{ display: 'inline-flex', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
+                            {editing ? (
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={savingEdit}
+                                  onClick={() => handleSaveEdit(row.id)}
+                                  style={{ ...actionButtonStyle, background: 'var(--color-primary)', color: '#ffffff' }}
+                                >
+                                  บันทึก
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={savingEdit}
+                                  onClick={() => setEditingId(null)}
+                                  style={{ ...actionButtonStyle, background: '#E6EAF3', color: 'var(--color-ink)' }}
+                                >
+                                  ยกเลิก
+                                </button>
+                              </>
                             ) : (
-                              <span
-                                aria-label={`${action.label} ${row.title}`}
-                                style={{
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  minHeight: 44,
-                                  padding: '0 16px',
-                                  borderRadius: 12,
-                                  color: 'var(--color-ink-muted)',
-                                  fontWeight: 600,
-                                  whiteSpace: 'nowrap',
-                                }}
-                              >
-                                {action.label}
-                              </span>
+                              <>
+                                {action.href ? (
+                                  <a
+                                    href={action.href}
+                                    target={action.external ? '_blank' : undefined}
+                                    rel={action.external ? 'noopener noreferrer' : undefined}
+                                    aria-label={`${action.label} ${row.title}`}
+                                    style={{
+                                      ...actionButtonStyle,
+                                      background: '#F4E7EC',
+                                      color: 'var(--color-primary)',
+                                      textDecoration: 'none',
+                                    }}
+                                  >
+                                    {action.label}
+                                  </a>
+                                ) : (
+                                  <span
+                                    aria-label={`${action.label} ${row.title}`}
+                                    style={{ ...actionButtonStyle, color: 'var(--color-ink-muted)', cursor: 'default' }}
+                                  >
+                                    {action.label}
+                                  </span>
+                                )}
+                                {row.type !== 'LINK' ? (
+                                  <button
+                                    type="button"
+                                    disabled={viewingId === row.id}
+                                    onClick={() => handleViewFile(row)}
+                                    aria-label={`ดูไฟล์ ${row.title}`}
+                                    style={{ ...actionButtonStyle, background: '#F4E7EC', color: 'var(--color-primary)' }}
+                                  >
+                                    ดูไฟล์
+                                  </button>
+                                ) : null}
+                                {canManage ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => startEdit(row)}
+                                    aria-label={`แก้ไข ${row.title}`}
+                                    style={{ ...actionButtonStyle, background: '#E6EAF3', color: 'var(--color-ink)' }}
+                                  >
+                                    แก้ไข
+                                  </button>
+                                ) : null}
+                                {canManage ? (
+                                  <button
+                                    type="button"
+                                    disabled={deletingId === row.id}
+                                    onClick={() => handleDelete(row)}
+                                    aria-label={`ลบ ${row.title}`}
+                                    style={{ ...actionButtonStyle, background: 'transparent', color: '#9B2412' }}
+                                  >
+                                    ลบ
+                                  </button>
+                                ) : null}
+                              </>
                             )}
-                            {canDelete ? (
-                              <button
-                                type="button"
-                                disabled={deletingId === row.id}
-                                onClick={() => handleDelete(row)}
-                                aria-label={`ลบ ${row.title}`}
-                                style={{
-                                  minHeight: 44,
-                                  padding: '0 14px',
-                                  border: 0,
-                                  borderRadius: 12,
-                                  background: 'transparent',
-                                  color: '#9B2412',
-                                  fontFamily: 'Sarabun, Tahoma, sans-serif',
-                                  fontSize: 15,
-                                  fontWeight: 600,
-                                  cursor: 'pointer',
-                                  whiteSpace: 'nowrap',
-                                }}
-                              >
-                                ลบ
-                              </button>
-                            ) : null}
                           </span>
                         </td>
                       </tr>
@@ -632,4 +774,32 @@ const tdStyle: React.CSSProperties = {
   lineHeight: 1.55,
   verticalAlign: 'middle',
   borderBottom: '1px solid #E9ECF2',
+}
+
+const rowInputStyle: React.CSSProperties = {
+  boxSizing: 'border-box',
+  width: '100%',
+  minHeight: 40,
+  padding: '6px 10px',
+  border: '1px solid #7D889B',
+  borderRadius: 'var(--radius-control)',
+  background: '#ffffff',
+  color: 'var(--color-ink)',
+  fontFamily: 'Sarabun, Tahoma, sans-serif',
+  fontSize: 15,
+}
+
+const actionButtonStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  minHeight: 44,
+  padding: '0 14px',
+  border: 0,
+  borderRadius: 12,
+  fontFamily: 'Sarabun, Tahoma, sans-serif',
+  fontSize: 15,
+  fontWeight: 600,
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
 }

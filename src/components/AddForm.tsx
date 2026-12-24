@@ -102,6 +102,20 @@ export default function AddForm({ topics }: { topics: { id: string; name: string
     setFiles((prev) => prev.filter((f) => f.name !== name))
   }
 
+  // `found[i]` corresponds to the i-th non-blank line of `links` (same
+  // trim+filter the server's splitLines does), so removing by that index
+  // keeps this in sync with what checkLinks/submitAdd actually see.
+  function removeLink(index: number) {
+    setLinks((prev) => {
+      const lines = prev
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+      lines.splice(index, 1)
+      return lines.join('\n')
+    })
+  }
+
   async function handleSubmit() {
     setSubmitting(true)
     setError('')
@@ -187,21 +201,42 @@ export default function AddForm({ topics }: { topics: { id: string; name: string
             style={{ ...inputStyle, minHeight: 148, lineHeight: 1.7, resize: 'vertical' }}
           />
           <div aria-live="polite" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {found.map((l) => (
+            {found.map((l, index) => (
               <div
-                key={l.host}
+                key={index}
                 style={{
                   display: 'flex',
                   flexWrap: 'wrap',
-                  justifyContent: 'space-between',
-                  gap: '4px 16px',
+                  alignItems: 'center',
+                  gap: 14,
                   padding: '12px 14px',
                   background: 'var(--color-surface)',
                   borderRadius: 'var(--radius-control)',
                 }}
               >
-                <span style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{l.host}</span>
-                <span style={{ fontSize: 15, fontWeight: 600, color: l.ok ? '#0B6B41' : '#9B2412' }}>{l.note}</span>
+                <div style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '4px 16px' }}>
+                  <span style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{l.host}</span>
+                  <span style={{ fontSize: 15, fontWeight: 600, color: l.ok ? '#0B6B41' : '#9B2412' }}>{l.note}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => removeLink(index)}
+                  aria-label={`ลบ ${l.host}`}
+                  style={{
+                    flex: '0 0 auto',
+                    minHeight: 44,
+                    padding: '0 14px',
+                    border: 0,
+                    background: 'transparent',
+                    color: '#9B2412',
+                    fontFamily: 'Sarabun, Tahoma, sans-serif',
+                    fontSize: 15,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  ลบ
+                </button>
               </div>
             ))}
           </div>

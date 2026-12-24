@@ -2,15 +2,17 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi, beforeEach } from 'vitest'
 import LibraryView from '@/components/LibraryView'
-import { deleteItemAction, searchItemsAction } from '@/app/(app)/search-action'
+import { deleteItemAction, getFileViewUrlAction, searchItemsAction, updateItemAction } from '@/app/(app)/search-action'
 import type { ItemRow } from '@/lib/items'
 
 vi.mock('@/app/(app)/search-action', () => ({
   searchItemsAction: vi.fn(),
   deleteItemAction: vi.fn(),
+  updateItemAction: vi.fn(),
+  getFileViewUrlAction: vi.fn(),
 }))
 
-function row(id: string, title: string): ItemRow {
+function row(id: string, title: string, overrides: Partial<ItemRow> = {}): ItemRow {
   return {
     id,
     regNo: `KB-2568-000${id}`,
@@ -25,13 +27,21 @@ function row(id: string, title: string): ItemRow {
     status: 'LINK_SAVED',
     createdById: 'u1',
     topic: { id: 't1', name: 'หัวข้อ 1' },
+    ...overrides,
   } as unknown as ItemRow
 }
 
 describe('LibraryView', () => {
   beforeEach(() => {
-    vi.mocked(searchItemsAction).mockReset()
+    // Every test runs with real timers, so the component's own mount-time
+    // debounced search fires for real ~300ms in. A default that resolves
+    // would race with and clobber any row state a test mutates locally
+    // (e.g. after an edit), so the default here never resolves at all —
+    // tests that actually care about search results override it themselves.
+    vi.mocked(searchItemsAction).mockReset().mockImplementation(() => new Promise(() => {}))
     vi.mocked(deleteItemAction).mockReset()
+    vi.mocked(updateItemAction).mockReset()
+    vi.mocked(getFileViewUrlAction).mockReset()
   })
 
   test('loads the next page and appends rows, via a load-more control wired to the page parameter', async () => {
@@ -53,7 +63,7 @@ describe('LibraryView', () => {
         pendingReview={null}
         pendingAnalysis={null}
         latestMedia={null}
-        canDelete={false}
+        canManage={false}
       />
     )
 
@@ -76,7 +86,7 @@ describe('LibraryView', () => {
         pendingReview={null}
         pendingAnalysis={null}
         latestMedia={null}
-        canDelete={false}
+        canManage={false}
       />
     )
 
@@ -97,7 +107,7 @@ describe('LibraryView', () => {
         pendingReview={null}
         pendingAnalysis={null}
         latestMedia={null}
-        canDelete={false}
+        canManage={false}
       />
     )
 
@@ -110,7 +120,7 @@ describe('LibraryView', () => {
     )
   })
 
-  test('hides the delete button when canDelete is false', () => {
+  test('hides the edit/delete buttons when canManage is false', () => {
     render(
       <LibraryView
         topics={[{ id: 't1', name: 'หัวข้อ 1', count: 1 }]}
@@ -119,10 +129,11 @@ describe('LibraryView', () => {
         pendingReview={null}
         pendingAnalysis={null}
         latestMedia={null}
-        canDelete={false}
+        canManage={false}
       />
     )
     expect(screen.queryByRole('button', { name: /ลบ/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /แก้ไข/ })).not.toBeInTheDocument()
   })
 
   test('deletes a row after confirming, and does not call the action if the user cancels the confirm', async () => {
@@ -138,7 +149,7 @@ describe('LibraryView', () => {
         pendingReview={null}
         pendingAnalysis={null}
         latestMedia={null}
-        canDelete={true}
+        canManage={true}
       />
     )
 
@@ -166,7 +177,7 @@ describe('LibraryView', () => {
         pendingReview={null}
         pendingAnalysis={null}
         latestMedia={null}
-        canDelete={true}
+        canManage={true}
       />
     )
 
@@ -176,5 +187,96 @@ describe('LibraryView', () => {
     expect(screen.getByText('รายการแรก')).toBeInTheDocument()
 
     confirmSpy.mockRestore()
+  })
+
+  test('edits a row: switches to inputs, saves, and reflects the new values without a reload', async () => {
+    vi.mocked(updateItemAction).mockResolvedValue({ ok: true })
+
+    render(
+      <LibraryView
+        topics={[
+          { id: 't1', name: 'หัวข้อ 1', count: 1 },
+          { id: 't2', name: 'หัวข้อ 2', count: 0 },
+        ]}
+        initialRows={[row('1', 'รายการแรก')]}
+        initialTotal={1}
+        pendingReview={null}
+        pendingAnalysis={null}
+        latestMedia={null}
+        canManage={true}
+      />
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'แก้ไข รายการแรก' }))
+
+    const titleInput = screen.getByLabelText('แก้ชื่อเรื่อง รายการแรก')
+    await userEvent.clear(titleInput)
+    await userEvent.type(titleInput, 'ชื่อใหม่')
+    await userEvent.selectOptions(screen.getByLabelText('แก้ประเภทข้อมูล รายการแรก'), 't2')
+
+    await userEvent.click(screen.getByRole('button', { name: 'บันทึก' }))
+
+    expect(updateItemAction).toHaveBeenCalledWith('1', expect.objectContaining({ title: 'ชื่อใหม่', topicId: 't2' }))
+    await waitFor(() => expect(screen.getByText('ชื่อใหม่')).toBeInTheDocument())
+    expect(screen.getByText('หัวข้อ 2')).toBeInTheDocument()
+  })
+
+  test('cancels an edit without saving', async () => {
+    render(
+      <LibraryView
+        topics={[{ id: 't1', name: 'หัวข้อ 1', count: 1 }]}
+        initialRows={[row('1', 'รายการแรก')]}
+        initialTotal={1}
+        pendingReview={null}
+        pendingAnalysis={null}
+        latestMedia={null}
+        canManage={true}
+      />
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'แก้ไข รายการแรก' }))
+    await userEvent.click(screen.getByRole('button', { name: 'ยกเลิก' }))
+
+    expect(updateItemAction).not.toHaveBeenCalled()
+    expect(screen.getByText('รายการแรก')).toBeInTheDocument()
+  })
+
+  test('shows a "ดูไฟล์" button for file items, opening the signed URL in a new tab', async () => {
+    vi.mocked(getFileViewUrlAction).mockResolvedValue({ ok: true, url: 'https://files.example.com/signed' })
+    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
+
+    render(
+      <LibraryView
+        topics={[{ id: 't1', name: 'หัวข้อ 1', count: 1 }]}
+        initialRows={[row('1', 'ไฟล์ประกาศ', { type: 'PDF', url: null, status: 'PENDING_ANALYSIS' })]}
+        initialTotal={1}
+        pendingReview={null}
+        pendingAnalysis={null}
+        latestMedia={null}
+        canManage={false}
+      />
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'ดูไฟล์ ไฟล์ประกาศ' }))
+
+    await waitFor(() => expect(getFileViewUrlAction).toHaveBeenCalledWith('1'))
+    expect(openSpy).toHaveBeenCalledWith('https://files.example.com/signed', '_blank', 'noopener,noreferrer')
+
+    openSpy.mockRestore()
+  })
+
+  test('does not show "ดูไฟล์" for link items', () => {
+    render(
+      <LibraryView
+        topics={[{ id: 't1', name: 'หัวข้อ 1', count: 1 }]}
+        initialRows={[row('1', 'รายการแรก')]}
+        initialTotal={1}
+        pendingReview={null}
+        pendingAnalysis={null}
+        latestMedia={null}
+        canManage={false}
+      />
+    )
+    expect(screen.queryByRole('button', { name: /ดูไฟล์/ })).not.toBeInTheDocument()
   })
 })

@@ -129,6 +129,29 @@ export async function createFileItem(
 }
 
 export class ItemNotFoundError extends Error {}
+export class TopicNotFoundError extends Error {}
+
+export async function updateItem(
+  id: string,
+  input: { title: string; topicId: string; agency?: string; announcedAt?: Date }
+): Promise<Item> {
+  const topic = await prisma.topic.findUnique({ where: { id: input.topicId } })
+  if (!topic) throw new TopicNotFoundError(`topic not found: ${input.topicId}`)
+
+  return prisma.item.update({
+    where: { id },
+    data: {
+      title: input.title,
+      topicId: input.topicId,
+      agency: input.agency ?? null,
+      announcedAt: input.announcedAt ?? null,
+    },
+  })
+}
+
+export async function getFileAssetForItem(itemId: string): Promise<{ storageKey: string } | null> {
+  return prisma.fileAsset.findFirst({ where: { itemId }, select: { storageKey: true } })
+}
 
 // FileAsset/Summary/SummaryPoint/Media all carry an ON DELETE RESTRICT FK
 // to Item, so they must be removed first and in dependency order; the

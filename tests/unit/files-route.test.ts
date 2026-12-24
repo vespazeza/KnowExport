@@ -54,4 +54,20 @@ describe('GET /api/files/[...key]', () => {
     const res = await GET(new Request(`http://x/api/files/a/b.txt?exp=${exp}&sig=${validSig('a/b.txt', exp)}`))
     expect(res.status).toBe(200)
   })
+
+  test('serves a PDF inline so it opens in the browser instead of downloading', async () => {
+    findFirstMock.mockResolvedValue({ mime: 'application/pdf', filename: 'doc.pdf' })
+    vi.mocked(getServerSession).mockResolvedValue({ user: { id: 'u1' } } as any)
+    const exp = Math.floor(Date.now() / 1000) + 60
+    const res = await GET(new Request(`http://x/api/files/a/doc.pdf?exp=${exp}&sig=${validSig('a/doc.pdf', exp)}`))
+    expect(res.headers.get('content-disposition')).toMatch(/^inline;/)
+  })
+
+  test('still downloads non-PDF files as an attachment', async () => {
+    findFirstMock.mockResolvedValue({ mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', filename: 'doc.docx' })
+    vi.mocked(getServerSession).mockResolvedValue({ user: { id: 'u1' } } as any)
+    const exp = Math.floor(Date.now() / 1000) + 60
+    const res = await GET(new Request(`http://x/api/files/a/doc.docx?exp=${exp}&sig=${validSig('a/doc.docx', exp)}`))
+    expect(res.headers.get('content-disposition')).toMatch(/^attachment;/)
+  })
 })

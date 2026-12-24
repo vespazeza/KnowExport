@@ -33,7 +33,7 @@ export default async function LibraryPage() {
       pendingReview={pendingReview ? { id: pendingReview.id, title: pendingReview.title } : null}
       pendingAnalysis={pendingAnalysis ? { id: pendingAnalysis.id, title: pendingAnalysis.title } : null}
       latestMedia={latestMedia ? { itemId: latestMedia.itemId, title: latestMedia.item.title } : null}
-      canDelete={session?.user?.role === 'ADMIN'}
+      canManage={session?.user?.role === 'ADMIN'}
     />
   )
 }

@@ -40,12 +40,17 @@ export async function GET(request: Request): Promise<Response> {
 
   const fileAsset = await prisma.fileAsset.findFirst({ where: { storageKey: key } })
   const body = await getStorage().getObject(key)
+  const mime = fileAsset?.mime ?? 'application/octet-stream'
+  // PDFs render natively in a browser tab — serve those inline so "view
+  // file" opens the document instead of triggering a download. Word/Excel
+  // have no in-browser viewer, so those still download as before.
+  const disposition = mime === 'application/pdf' ? 'inline' : 'attachment'
 
   return new Response(new Uint8Array(body), {
     status: 200,
     headers: {
-      'Content-Type': fileAsset?.mime ?? 'application/octet-stream',
-      'Content-Disposition': `attachment; filename="${fileAsset?.filename ?? 'download'}"`,
+      'Content-Type': mime,
+      'Content-Disposition': `${disposition}; filename="${fileAsset?.filename ?? 'download'}"`,
     },
   })
 }
