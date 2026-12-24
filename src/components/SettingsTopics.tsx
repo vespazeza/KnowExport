@@ -46,51 +46,70 @@ export default function SettingsTopics({ topics }: { topics: SettingsTopic[] }) 
 
   async function handleCreate() {
     setError('')
-    const result = await createTopic(newName, newDescription)
-    if (!result.ok) {
-      setError(result.error)
-      return
+    try {
+      const result = await createTopic(newName, newDescription)
+      if (!result.ok) {
+        setError(result.error)
+        return
+      }
+      setNewName('')
+      setNewDescription('')
+      router.refresh()
+    } catch {
+      setError('เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง')
     }
-    setNewName('')
-    setNewDescription('')
-    router.refresh()
   }
 
   async function handleRename(id: string) {
     setError('')
     setBusyId(id)
-    const result = await updateTopic(id, editingName, editingDescription)
-    setBusyId(null)
-    if (!result.ok) {
-      setError(result.error)
-      return
+    try {
+      const result = await updateTopic(id, editingName, editingDescription)
+      if (!result.ok) {
+        setError(result.error)
+        return
+      }
+      setEditingId(null)
+      router.refresh()
+    } catch {
+      setError('เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง')
+    } finally {
+      setBusyId(null)
     }
-    setEditingId(null)
-    router.refresh()
   }
 
   async function handleToggle(topic: SettingsTopic) {
     setError('')
     setBusyId(topic.id)
-    const result = await setTopicActive(topic.id, !topic.active)
-    setBusyId(null)
-    if (!result.ok) {
-      setError(result.error)
-      return
+    try {
+      const result = await setTopicActive(topic.id, !topic.active)
+      if (!result.ok) {
+        setError(result.error)
+        return
+      }
+      router.refresh()
+    } catch {
+      setError('เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง')
+    } finally {
+      setBusyId(null)
     }
-    router.refresh()
   }
 
   async function handleDelete(id: string) {
     setError('')
     setBusyId(id)
-    const result = await deleteTopic(id)
-    setBusyId(null)
-    if (!result.ok) {
-      setError(result.error)
-      return
+    try {
+      const result = await deleteTopic(id)
+      if (!result.ok) {
+        setError(result.error)
+        return
+      }
+      router.refresh()
+    } catch {
+      setError('เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง')
+    } finally {
+      setBusyId(null)
     }
-    router.refresh()
   }
 
   return (
