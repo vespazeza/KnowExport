@@ -153,6 +153,15 @@ export async function submitAdd(formData: FormData): Promise<SubmitAddResult> {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
       return { ok: false, error: 'ฉบับเดิมที่ระบุถูกแทนไปแล้ว ไม่สามารถแทนซ้ำได้' }
     }
+    // topicId was already confirmed to exist above, and replacesRegNo is
+    // resolved (or left unset) inside createLinkItem before this insert —
+    // so a P2003 reaching here can only be the item's own createdById FK,
+    // i.e. a session whose user row no longer exists (e.g. the dev DB got
+    // reset out from under a live login). Same shape of bug as the
+    // settings/search actions' stale-session handling.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
+      return { ok: false, error: 'กรุณาเข้าสู่ระบบใหม่' }
+    }
     throw error
   }
 

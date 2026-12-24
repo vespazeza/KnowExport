@@ -92,6 +92,21 @@ describe('submitAdd', () => {
     expect(item).toMatchObject({ type: 'LINK', url: null })
   })
 
+  test('returns a clear error, not a 500, when the session user no longer exists (e.g. dev DB reset)', async () => {
+    const topic = await prisma.topic.findFirstOrThrow()
+    vi.mocked(getServerSession).mockResolvedValue({ user: { id: 'does-not-exist' } } as any)
+
+    const fd = new FormData()
+    fd.set('topicId', topic.id)
+    fd.set('links', 'https://example.com/stale-session-add')
+
+    const before = await prisma.item.count()
+    const result = await submitAdd(fd)
+
+    expect(result).toMatchObject({ ok: false, error: 'กรุณาเข้าสู่ระบบใหม่' })
+    expect(await prisma.item.count()).toBe(before)
+  })
+
   test('rejects an unknown topicId with a clear error, before creating anything', async () => {
     const fd = new FormData()
     fd.set('topicId', 'not-a-real-topic-id')
