@@ -35,6 +35,22 @@ describe('AddForm', () => {
     expect(button).not.toBeDisabled()
   })
 
+  test('shows what was just saved below the form, instead of navigating away', async () => {
+    vi.mocked(submitAdd).mockResolvedValueOnce({
+      ok: true,
+      createdCount: 1,
+      items: [{ regNo: 'KB-2569-0001', title: 'ตัวอย่างลิงก์', type: 'LINK', topicName: 'หัวข้อ 1' }],
+    })
+    render(<AddForm topics={topics} />)
+
+    const button = screen.getAllByRole('button', { name: 'บันทึกอย่างเดียว' })[0]
+    await userEvent.click(button)
+
+    expect(await screen.findByText('ตัวอย่างลิงก์')).toBeInTheDocument()
+    expect(screen.getByText(/KB-2569-0001/)).toBeInTheDocument()
+    expect(push).not.toHaveBeenCalled()
+  })
+
   test('does not crash with an unhandled rejection when the debounced link check fails', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     vi.mocked(checkLinks).mockRejectedValueOnce(new Error('network down'))

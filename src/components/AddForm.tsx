@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useRef, useState, useTransition } from 'react'
-import { useRouter } from 'next/navigation'
-import { checkLinks, submitAdd, type LinkCheckResult } from '@/app/(app)/add/actions'
+import { useEffect, useRef, useState } from 'react'
+import { checkLinks, submitAdd, type LinkCheckResult, type SavedItem } from '@/app/(app)/add/actions'
+import { formatThaiDate } from '@/lib/buddhist-date'
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024
 const ACCEPTED_EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx']
@@ -54,10 +54,15 @@ const buttonBase: React.CSSProperties = {
   cursor: 'pointer',
 }
 
-export default function AddForm({ topics }: { topics: { id: string; name: string }[] }) {
-  const router = useRouter()
-  const [, startTransition] = useTransition()
+const TYPE_LABEL: Record<SavedItem['type'], string> = { LINK: 'ลิงก์', PDF: 'PDF', WORD: 'Word', EXCEL: 'Excel' }
+const TYPE_STYLE: Record<SavedItem['type'], [string, string]> = {
+  LINK: ['#E6EAF3', '#36425A'],
+  PDF: ['#FDE7E3', '#9B2412'],
+  WORD: ['#E2EBFF', '#1D46B8'],
+  EXCEL: ['#DCF4E6', '#0D6237'],
+}
 
+export default function AddForm({ topics }: { topics: { id: string; name: string }[] }) {
   const [links, setLinks] = useState('')
   const [found, setFound] = useState<LinkCheckResult[]>([])
   const [files, setFiles] = useState<File[]>([])
@@ -71,6 +76,7 @@ export default function AddForm({ topics }: { topics: { id: string; name: string
 
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [savedItems, setSavedItems] = useState<SavedItem[]>([])
 
   useEffect(() => {
     const handle = setTimeout(() => {
@@ -115,7 +121,14 @@ export default function AddForm({ topics }: { topics: { id: string; name: string
         return
       }
 
-      startTransition(() => router.push('/'))
+      setSavedItems(result.items)
+      setLinks('')
+      setFound([])
+      setFiles([])
+      setBadFiles('')
+      setAgency('')
+      setAnnouncedAt('')
+      setReplacesRegNo('')
     } catch {
       setError('เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง')
     } finally {
@@ -436,6 +449,67 @@ export default function AddForm({ topics }: { topics: { id: string; name: string
           </button>
         </div>
       </div>
+
+      {savedItems.length > 0 ? (
+        <section
+          aria-label="รายการที่เพิ่งบันทึก"
+          aria-live="polite"
+          style={{
+            background: '#ffffff',
+            borderRadius: 'var(--radius-card)',
+            boxShadow: '0 1px 2px rgba(16,24,40,.05), 0 10px 28px rgba(16,24,40,.05)',
+            padding: 28,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 16,
+          }}
+        >
+          <h2 style={{ margin: 0, fontSize: 21, fontWeight: 600, color: '#0B6B41' }}>
+            บันทึกสำเร็จ {savedItems.length} รายการ
+          </h2>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {savedItems.map((item) => {
+              const [bg, fg] = TYPE_STYLE[item.type]
+              return (
+                <div
+                  key={item.regNo}
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    gap: '4px 16px',
+                    padding: '14px 18px',
+                    background: 'var(--color-surface)',
+                    borderRadius: 'var(--radius-control)',
+                  }}
+                >
+                  <span
+                    style={{
+                      flex: '0 0 auto',
+                      padding: '4px 10px',
+                      borderRadius: 10,
+                      fontSize: 14,
+                      fontWeight: 600,
+                      background: bg,
+                      color: fg,
+                    }}
+                  >
+                    {TYPE_LABEL[item.type]}
+                  </span>
+                  <div style={{ flex: '1 1 260px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    <strong style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{item.title}</strong>
+                    <span style={{ fontSize: 14, color: 'var(--color-ink-muted)' }}>
+                      {item.regNo} · {item.topicName}
+                      {item.agency ? ` · ${item.agency}` : ''}
+                      {item.announcedAt ? ` · ${formatThaiDate(new Date(item.announcedAt))}` : ''}
+                    </span>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </section>
+      ) : null}
     </main>
   )
 }

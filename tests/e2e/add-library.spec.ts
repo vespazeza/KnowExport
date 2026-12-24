@@ -10,8 +10,12 @@ test('uploading a PDF, a Word doc, and an Excel file each creates a searchable i
     'tests/e2e/fixtures/example.xlsx',
   ])
   await page.getByRole('button', { name: 'บันทึกและวิเคราะห์ไฟล์' }).click()
-  await expect(page).toHaveURL('/')
-  // each uploaded item's auto-derived title (its filename minus extension) is now visible in the table
+  // stays on /add and shows what was just saved, rather than navigating away
+  await expect(page.getByText('บันทึกสำเร็จ', { exact: false })).toBeVisible()
+  await expect(page.getByText('example', { exact: false }).first()).toBeVisible()
+
+  // and it's now in the library too
+  await page.goto('/')
   await expect(page.getByText('example', { exact: false }).first()).toBeVisible()
 })
 

@@ -48,7 +48,18 @@ export async function checkLinks(rawLines: string): Promise<LinkCheckResult[]> {
   return results
 }
 
-export type SubmitAddResult = { ok: true; createdCount: number } | { ok: false; error: string }
+export type SavedItem = {
+  regNo: string
+  title: string
+  type: ItemType
+  topicName: string
+  agency?: string
+  announcedAt?: string
+}
+
+export type SubmitAddResult =
+  | { ok: true; createdCount: number; items: SavedItem[] }
+  | { ok: false; error: string }
 
 export async function submitAdd(formData: FormData): Promise<SubmitAddResult> {
   const linksRaw = (formData.get('links') as string | null) ?? ''
@@ -103,22 +114,37 @@ export async function submitAdd(formData: FormData): Promise<SubmitAddResult> {
     createdById: session.user.id,
   }
 
+  const created: SavedItem[] = []
+  const toSavedItem = (item: { regNo: string; title: string; type: ItemType }): SavedItem => ({
+    regNo: item.regNo,
+    title: item.title,
+    type: item.type,
+    topicName: topic.name,
+    agency,
+    announcedAt: announcedAtRaw ?? undefined,
+  })
+
   try {
     for (const link of links) {
       if (link.url) {
         const title = (await fetchLinkTitle(link.url)) ?? link.url
-        await createLinkItem({ ...shared, url: link.url, title })
+        created.push(toSavedItem(await createLinkItem({ ...shared, url: link.url, title })))
       } else {
-        await createLinkItem({ ...shared, title: link.raw })
+        created.push(toSavedItem(await createLinkItem({ ...shared, title: link.raw })))
       }
     }
 
     for (const { file, buffer, itemType, mime } of validatedFiles) {
-      await createFileItem({
-        ...shared,
-        title: file.name.replace(/\.[^.]+$/, ''),
-        file: { buffer, filename: file.name, itemType, mime },
-      })
+      const title = file.name.replace(/\.[^.]+$/, '')
+      created.push(
+        toSavedItem(
+          await createFileItem({
+            ...shared,
+            title,
+            file: { buffer, filename: file.name, itemType, mime },
+          })
+        )
+      )
     }
   } catch (error) {
     if (error instanceof InvalidReplacesError) {
@@ -131,5 +157,5 @@ export async function submitAdd(formData: FormData): Promise<SubmitAddResult> {
   }
 
   revalidatePath('/')
-  return { ok: true, createdCount: links.length + files.length }
+  return { ok: true, createdCount: created.length, items: created }
 }
