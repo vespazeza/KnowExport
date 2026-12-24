@@ -1,0 +1,71 @@
+import { prisma } from '@/lib/prisma'
+import { getStorage } from '@/lib/storage'
+import { getAIClient } from '@/lib/ai'
+import { buildPrompt } from '@/lib/ai/prompt'
+import { parseAnalysisResponse } from '@/lib/ai/schema'
+import { extractWordText } from '@/lib/text-extraction/word'
+import { extractExcelText } from '@/lib/text-extraction/excel'
+import type { AIAnalysisInput } from '@/lib/ai/types'
+
+const NEEDS_REVIEW_PREFIX = '⚠ ต้องตรวจเป็นพิเศษ: '
+
+export async function analyzeItem(itemId: string): Promise<void> {
+  const item = await prisma.item.findUniqueOrThrow({ where: { id: itemId }, include: { files: true } })
+  const fileAsset = item.files[0]
+  if (!fileAsset || item.type === 'LINK') {
+    throw new Error(`analyzeItem: item ${itemId} is not a file item`)
+  }
+  const itemType = item.type as 'PDF' | 'WORD' | 'EXCEL'
+
+  try {
+    const input = await buildAnalysisInput(itemType, fileAsset.storageKey)
+    const raw = await getAIClient().analyze(input, buildPrompt(itemType))
+    const parsed = parseAnalysisResponse(raw)
+
+    await prisma.$transaction(async (tx) => {
+      await tx.fileAsset.update({ where: { id: fileAsset.id }, data: { extractedText: parsed.full_text } })
+
+      const summary = await tx.summary.create({
+        data: {
+          itemId: item.id,
+          shortText: parsed.short_text,
+          notFound: parsed.not_found,
+          model: process.env.AI_DRIVER === 'anthropic' ? (process.env.ANTHROPIC_MODEL ?? 'anthropic') : 'fake',
+        },
+      })
+
+      for (const point of parsed.points) {
+        const verified = parsed.full_text.includes(point.source_quote)
+        await tx.summaryPoint.create({
+          data: {
+            summaryId: summary.id,
+            heading: point.heading,
+            text: point.text,
+            clauseRef: verified ? point.clause_ref : `${NEEDS_REVIEW_PREFIX}${point.clause_ref}`,
+            sourceQuote: point.source_quote,
+          },
+        })
+      }
+
+      await tx.item.update({ where: { id: item.id }, data: { status: 'PENDING_REVIEW', analysisError: null } })
+    })
+  } catch (err) {
+    // Never log raw/parsed/extracted text — only the item id and error message.
+    console.error(`analyzeItem failed for item ${itemId}:`, err instanceof Error ? err.message : err)
+    await prisma.item.update({
+      where: { id: itemId },
+      data: {
+        status: 'ANALYSIS_FAILED',
+        analysisError: err instanceof Error ? err.message : 'เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ',
+      },
+    })
+  }
+}
+
+async function buildAnalysisInput(itemType: 'PDF' | 'WORD' | 'EXCEL', storageKey: string): Promise<AIAnalysisInput> {
+  const buffer = await getStorage().getObject(storageKey)
+
+  if (itemType === 'PDF') return { kind: 'pdf', buffer }
+  if (itemType === 'WORD') return { kind: 'text', text: await extractWordText(buffer) }
+  return { kind: 'text', text: await extractExcelText(buffer) }
+}
