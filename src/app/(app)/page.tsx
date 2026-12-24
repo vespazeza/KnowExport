@@ -1,3 +1,6 @@
+import { getServerSession } from 'next-auth'
+import { connection } from 'next/server'
+import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { searchItems } from '@/lib/items'
 import LibraryView from '@/components/LibraryView'
@@ -8,6 +11,8 @@ import LibraryView from '@/components/LibraryView'
 export const instant = false
 
 export default async function LibraryPage() {
+  await connection()
+  const session = await getServerSession(authOptions)
   const [topicsRaw, counts, pendingReview, pendingAnalysis, latestMedia, initial] = await Promise.all([
     prisma.topic.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' } }),
     prisma.item.groupBy({ by: ['topicId'], _count: { _all: true } }),
@@ -28,6 +33,7 @@ export default async function LibraryPage() {
       pendingReview={pendingReview ? { id: pendingReview.id, title: pendingReview.title } : null}
       pendingAnalysis={pendingAnalysis ? { id: pendingAnalysis.id, title: pendingAnalysis.title } : null}
       latestMedia={latestMedia ? { itemId: latestMedia.itemId, title: latestMedia.item.title } : null}
+      canDelete={session?.user?.role === 'ADMIN'}
     />
   )
 }

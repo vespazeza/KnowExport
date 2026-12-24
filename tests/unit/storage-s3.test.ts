@@ -11,6 +11,14 @@ describe('S3Storage', () => {
     expect(cmd.input).toMatchObject({ Bucket: 'know-export', Key: 'a/b.txt', ContentType: 'text/plain' })
   })
 
+  test('deleteObject sends a DeleteObjectCommand with the right bucket/key', async () => {
+    const send = vi.fn().mockResolvedValue({})
+    const storage = new S3Storage({ send } as any, 'know-export')
+    await storage.deleteObject('a/b.txt')
+    const cmd = send.mock.calls[0][0]
+    expect(cmd.input).toMatchObject({ Bucket: 'know-export', Key: 'a/b.txt' })
+  })
+
   test('getSignedUrl returns a presigned GET URL', async () => {
     // The presigner needs a real S3Client's internal signing config (region,
     // credentials, endpoint provider) — a bare `{ send: vi.fn() }` double is

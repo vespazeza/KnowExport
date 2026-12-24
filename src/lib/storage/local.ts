@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises'
 import { dirname, relative, resolve } from 'node:path'
 import { getFileSigningSecret } from '@/lib/file-signing'
 import type { ObjectStorage } from './types'
@@ -29,6 +29,14 @@ export class LocalDiskStorage implements ObjectStorage {
 
   async getObject(key: string): Promise<Buffer> {
     return readFile(this.resolvePath(key))
+  }
+
+  async deleteObject(key: string): Promise<void> {
+    try {
+      await unlink(this.resolvePath(key))
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+    }
   }
 
   async getSignedUrl(key: string, expiresInSeconds: number): Promise<string> {

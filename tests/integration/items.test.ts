@@ -2,10 +2,13 @@ import { beforeEach, describe, expect, test } from 'vitest'
 import { prisma } from '@/lib/prisma'
 import { runSeed } from '../../prisma/seed'
 import { resetDb } from '../helpers/reset-db'
+import { getStorage } from '@/lib/storage'
 import {
   InvalidReplacesError,
+  ItemNotFoundError,
   createFileItem,
   createLinkItem,
+  deleteItem,
   findItemByNormalizedUrl,
   normalizeUrl,
   searchItems,
@@ -67,6 +70,80 @@ describe('createFileItem', () => {
     expect(fileAsset.storageKey).not.toContain('evil.pdf')
     // the human filename is still preserved for display/download purposes
     expect(fileAsset.filename).toBe('../../../../../../evil.pdf')
+  })
+})
+
+describe('deleteItem', () => {
+  test('throws ItemNotFoundError for an id that does not exist', async () => {
+    await expect(deleteItem('does-not-exist')).rejects.toThrow(ItemNotFoundError)
+  })
+
+  test('deletes a plain link item', async () => {
+    const topic = await prisma.topic.findFirstOrThrow()
+    const user = await prisma.user.findFirstOrThrow()
+    const item = await createLinkItem({ url: 'https://example.com/to-delete', title: 't', topicId: topic.id, createdById: user.id })
+
+    await deleteItem(item.id)
+
+    expect(await prisma.item.findUnique({ where: { id: item.id } })).toBeNull()
+  })
+
+  test('deletes a file item, its FileAsset row, and the underlying storage blob', async () => {
+    const topic = await prisma.topic.findFirstOrThrow()
+    const user = await prisma.user.findFirstOrThrow()
+    const item = await createFileItem({
+      title: 't',
+      topicId: topic.id,
+      createdById: user.id,
+      file: { buffer: Buffer.from('%PDF-1.4 fake'), filename: 'a.pdf', itemType: 'PDF', mime: 'application/pdf' },
+    })
+    const fileAsset = await prisma.fileAsset.findFirstOrThrow({ where: { itemId: item.id } })
+
+    await deleteItem(item.id)
+
+    expect(await prisma.item.findUnique({ where: { id: item.id } })).toBeNull()
+    expect(await prisma.fileAsset.findUnique({ where: { id: fileAsset.id } })).toBeNull()
+    await expect(getStorage().getObject(fileAsset.storageKey)).rejects.toThrow()
+  })
+
+  test('deletes an item that already has summaries, summary points, and media attached', async () => {
+    const topic = await prisma.topic.findFirstOrThrow()
+    const user = await prisma.user.findFirstOrThrow()
+    const item = await createFileItem({
+      title: 't',
+      topicId: topic.id,
+      createdById: user.id,
+      file: { buffer: Buffer.from('%PDF-1.4 fake'), filename: 'b.pdf', itemType: 'PDF', mime: 'application/pdf' },
+    })
+    const summary = await prisma.summary.create({
+      data: { itemId: item.id, shortText: 's', notFound: [], model: 'fake' },
+    })
+    await prisma.summaryPoint.create({
+      data: { summaryId: summary.id, heading: 'h', text: 't', clauseRef: '1', sourceQuote: 'q' },
+    })
+    await prisma.media.create({ data: { itemId: item.id, kind: 'CARD', content: 'c', clauseRefs: [] } })
+
+    await deleteItem(item.id)
+
+    expect(await prisma.item.findUnique({ where: { id: item.id } })).toBeNull()
+    expect(await prisma.summary.findUnique({ where: { id: summary.id } })).toBeNull()
+  })
+
+  test('nulls out another item\'s replacesItemId instead of blocking the delete', async () => {
+    const topic = await prisma.topic.findFirstOrThrow()
+    const user = await prisma.user.findFirstOrThrow()
+    const original = await createLinkItem({ url: 'https://example.com/original-2', title: 'original', topicId: topic.id, createdById: user.id })
+    const replacement = await createLinkItem({
+      url: 'https://example.com/replacement-2',
+      title: 'replacement',
+      topicId: topic.id,
+      createdById: user.id,
+      replacesRegNo: original.regNo,
+    })
+
+    await deleteItem(original.id)
+
+    expect((await prisma.item.findUniqueOrThrow({ where: { id: replacement.id } })).replacesItemId).toBeNull()
   })
 })
 

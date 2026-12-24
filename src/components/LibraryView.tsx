@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import type { ItemStatus, ItemType } from '@prisma/client'
 import { formatThaiDate } from '@/lib/buddhist-date'
-import { searchItemsAction } from '@/app/(app)/search-action'
+import { deleteItemAction, searchItemsAction } from '@/app/(app)/search-action'
 import type { ItemRow } from '@/lib/items'
 
 type FilterState = { q: string; topicId: string; type: string; status: string }
@@ -66,6 +66,7 @@ export default function LibraryView({
   pendingReview,
   pendingAnalysis,
   latestMedia,
+  canDelete,
 }: {
   topics: { id: string; name: string; count: number }[]
   initialRows: ItemRow[]
@@ -73,12 +74,33 @@ export default function LibraryView({
   pendingReview: { id: string; title: string } | null
   pendingAnalysis: { id: string; title: string } | null
   latestMedia: { itemId: string; title: string } | null
+  canDelete: boolean
 }) {
   const [state, setState] = useState<FilterState>({ q: '', topicId: '', type: '', status: '' })
   const [rows, setRows] = useState(initialRows)
   const [total, setTotal] = useState(initialTotal)
   const [page, setPage] = useState(1)
   const [loadError, setLoadError] = useState('')
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+
+  async function handleDelete(row: ItemRow) {
+    if (!window.confirm(`ลบ "${row.title}" (${row.regNo}) ออกจากคลัง? การลบนี้ย้อนกลับไม่ได้`)) return
+    setLoadError('')
+    setDeletingId(row.id)
+    try {
+      const result = await deleteItemAction(row.id)
+      if (!result.ok) {
+        setLoadError(result.error)
+        return
+      }
+      setRows((prev) => prev.filter((r) => r.id !== row.id))
+      setTotal((prev) => prev - 1)
+    } catch {
+      setLoadError('ลบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง')
+    } finally {
+      setDeletingId(null)
+    }
+  }
 
   // Reset to page 1 whenever the filters change. Done during render (the
   // pattern React recommends for "adjust state when inputs change") rather
@@ -448,44 +470,69 @@ export default function LibraryView({
                           </span>
                         </td>
                         <td style={{ ...tdStyle, textAlign: 'right' }}>
-                          {action.href ? (
-                            <a
-                              href={action.href}
-                              aria-label={`${action.label} ${row.title}`}
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                minHeight: 44,
-                                padding: '0 16px',
-                                borderRadius: 12,
-                                background: '#F4E7EC',
-                                color: 'var(--color-primary)',
-                                fontWeight: 600,
-                                textDecoration: 'none',
-                                whiteSpace: 'nowrap',
-                              }}
-                            >
-                              {action.label}
-                            </a>
-                          ) : (
-                            <span
-                              aria-label={`${action.label} ${row.title}`}
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                minHeight: 44,
-                                padding: '0 16px',
-                                borderRadius: 12,
-                                color: 'var(--color-ink-muted)',
-                                fontWeight: 600,
-                                whiteSpace: 'nowrap',
-                              }}
-                            >
-                              {action.label}
-                            </span>
-                          )}
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                            {action.href ? (
+                              <a
+                                href={action.href}
+                                aria-label={`${action.label} ${row.title}`}
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  minHeight: 44,
+                                  padding: '0 16px',
+                                  borderRadius: 12,
+                                  background: '#F4E7EC',
+                                  color: 'var(--color-primary)',
+                                  fontWeight: 600,
+                                  textDecoration: 'none',
+                                  whiteSpace: 'nowrap',
+                                }}
+                              >
+                                {action.label}
+                              </a>
+                            ) : (
+                              <span
+                                aria-label={`${action.label} ${row.title}`}
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  minHeight: 44,
+                                  padding: '0 16px',
+                                  borderRadius: 12,
+                                  color: 'var(--color-ink-muted)',
+                                  fontWeight: 600,
+                                  whiteSpace: 'nowrap',
+                                }}
+                              >
+                                {action.label}
+                              </span>
+                            )}
+                            {canDelete ? (
+                              <button
+                                type="button"
+                                disabled={deletingId === row.id}
+                                onClick={() => handleDelete(row)}
+                                aria-label={`ลบ ${row.title}`}
+                                style={{
+                                  minHeight: 44,
+                                  padding: '0 14px',
+                                  border: 0,
+                                  borderRadius: 12,
+                                  background: 'transparent',
+                                  color: '#9B2412',
+                                  fontFamily: 'Sarabun, Tahoma, sans-serif',
+                                  fontSize: 15,
+                                  fontWeight: 600,
+                                  cursor: 'pointer',
+                                  whiteSpace: 'nowrap',
+                                }}
+                              >
+                                ลบ
+                              </button>
+                            ) : null}
+                          </span>
                         </td>
                       </tr>
                     )

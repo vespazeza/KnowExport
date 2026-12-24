@@ -2,11 +2,12 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi, beforeEach } from 'vitest'
 import LibraryView from '@/components/LibraryView'
-import { searchItemsAction } from '@/app/(app)/search-action'
+import { deleteItemAction, searchItemsAction } from '@/app/(app)/search-action'
 import type { ItemRow } from '@/lib/items'
 
 vi.mock('@/app/(app)/search-action', () => ({
   searchItemsAction: vi.fn(),
+  deleteItemAction: vi.fn(),
 }))
 
 function row(id: string, title: string): ItemRow {
@@ -30,6 +31,7 @@ function row(id: string, title: string): ItemRow {
 describe('LibraryView', () => {
   beforeEach(() => {
     vi.mocked(searchItemsAction).mockReset()
+    vi.mocked(deleteItemAction).mockReset()
   })
 
   test('loads the next page and appends rows, via a load-more control wired to the page parameter', async () => {
@@ -51,6 +53,7 @@ describe('LibraryView', () => {
         pendingReview={null}
         pendingAnalysis={null}
         latestMedia={null}
+        canDelete={false}
       />
     )
 
@@ -73,10 +76,79 @@ describe('LibraryView', () => {
         pendingReview={null}
         pendingAnalysis={null}
         latestMedia={null}
+        canDelete={false}
       />
     )
 
     await userEvent.type(screen.getByLabelText('ค้นในคลัง'), 'x')
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/โหลดข้อมูลไม่สำเร็จ/))
+  })
+
+  test('hides the delete button when canDelete is false', () => {
+    render(
+      <LibraryView
+        topics={[{ id: 't1', name: 'หัวข้อ 1', count: 1 }]}
+        initialRows={[row('1', 'รายการแรก')]}
+        initialTotal={1}
+        pendingReview={null}
+        pendingAnalysis={null}
+        latestMedia={null}
+        canDelete={false}
+      />
+    )
+    expect(screen.queryByRole('button', { name: /ลบ/ })).not.toBeInTheDocument()
+  })
+
+  test('deletes a row after confirming, and does not call the action if the user cancels the confirm', async () => {
+    vi.mocked(deleteItemAction).mockResolvedValue({ ok: true })
+    const confirmSpy = vi.spyOn(window, 'confirm')
+    confirmSpy.mockReturnValueOnce(false).mockReturnValueOnce(true)
+
+    render(
+      <LibraryView
+        topics={[{ id: 't1', name: 'หัวข้อ 1', count: 1 }]}
+        initialRows={[row('1', 'รายการแรก')]}
+        initialTotal={1}
+        pendingReview={null}
+        pendingAnalysis={null}
+        latestMedia={null}
+        canDelete={true}
+      />
+    )
+
+    const deleteButton = screen.getByRole('button', { name: 'ลบ รายการแรก' })
+    await userEvent.click(deleteButton)
+    expect(deleteItemAction).not.toHaveBeenCalled()
+    expect(screen.getByText('รายการแรก')).toBeInTheDocument()
+
+    await userEvent.click(deleteButton)
+    expect(deleteItemAction).toHaveBeenCalledWith('1')
+    await waitFor(() => expect(screen.queryByText('รายการแรก')).not.toBeInTheDocument())
+
+    confirmSpy.mockRestore()
+  })
+
+  test('shows an error and keeps the row when the delete action fails', async () => {
+    vi.mocked(deleteItemAction).mockResolvedValue({ ok: false, error: 'ไม่มีสิทธิ์ดำเนินการ' })
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true)
+
+    render(
+      <LibraryView
+        topics={[{ id: 't1', name: 'หัวข้อ 1', count: 1 }]}
+        initialRows={[row('1', 'รายการแรก')]}
+        initialTotal={1}
+        pendingReview={null}
+        pendingAnalysis={null}
+        latestMedia={null}
+        canDelete={true}
+      />
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'ลบ รายการแรก' }))
+
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('ไม่มีสิทธิ์ดำเนินการ'))
+    expect(screen.getByText('รายการแรก')).toBeInTheDocument()
+
+    confirmSpy.mockRestore()
   })
 })

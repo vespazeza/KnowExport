@@ -34,4 +34,24 @@ describe('LocalDiskStorage', () => {
     const storage = new LocalDiskStorage(dir)
     await expect(storage.getObject('../../../../etc/passwd')).rejects.toThrow(/escapes the storage root/)
   })
+
+  test('deleteObject removes the file', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'know-export-'))
+    const storage = new LocalDiskStorage(dir)
+    await storage.putObject('a/b.txt', Buffer.from('hello'), 'text/plain')
+    await storage.deleteObject('a/b.txt')
+    await expect(storage.getObject('a/b.txt')).rejects.toThrow()
+  })
+
+  test('deleteObject on an already-missing key does not throw', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'know-export-'))
+    const storage = new LocalDiskStorage(dir)
+    await expect(storage.deleteObject('never/existed.txt')).resolves.toBeUndefined()
+  })
+
+  test('refuses a key that escapes the storage root on delete', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'know-export-'))
+    const storage = new LocalDiskStorage(dir)
+    await expect(storage.deleteObject('../../../../etc/passwd')).rejects.toThrow(/escapes the storage root/)
+  })
 })

@@ -128,6 +128,37 @@ export async function createFileItem(
   return item
 }
 
+export class ItemNotFoundError extends Error {}
+
+// FileAsset/Summary/SummaryPoint/Media all carry an ON DELETE RESTRICT FK
+// to Item, so they must be removed first and in dependency order; the
+// self-referencing replacesItemId is ON DELETE SET NULL, and AuditLog.itemId
+// is a bare column with no FK (insert-only audit trail survives the item
+// it once pointed at), so neither needs any cleanup here.
+export async function deleteItem(id: string): Promise<void> {
+  const item = await prisma.item.findUnique({ where: { id }, select: { id: true } })
+  if (!item) throw new ItemNotFoundError(`item not found: ${id}`)
+
+  const files = await prisma.fileAsset.findMany({ where: { itemId: id }, select: { storageKey: true } })
+
+  await prisma.$transaction([
+    prisma.summaryPoint.deleteMany({ where: { summary: { itemId: id } } }),
+    prisma.summary.deleteMany({ where: { itemId: id } }),
+    prisma.media.deleteMany({ where: { itemId: id } }),
+    prisma.fileAsset.deleteMany({ where: { itemId: id } }),
+    prisma.item.delete({ where: { id } }),
+  ])
+
+  // Best-effort: the DB is already consistent at this point, so a storage
+  // hiccup here leaves an orphaned blob rather than blocking the delete.
+  const storage = getStorage()
+  for (const file of files) {
+    await storage.deleteObject(file.storageKey).catch((error) => {
+      console.error(`failed to delete storage object ${file.storageKey} after item delete:`, error)
+    })
+  }
+}
+
 export async function searchItems(filters: {
   q?: string
   topicId?: string
