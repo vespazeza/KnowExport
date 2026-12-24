@@ -22,4 +22,9 @@ describe('isProtectedPath', () => {
     expect(isProtectedPath('/register')).toBe(false)
     expect(isProtectedPath('/registerable')).toBe(true) // prefix match must not over-exclude
   })
+
+  test('excludes the health check so orchestration probes never need a session', () => {
+    expect(isProtectedPath('/api/health')).toBe(false)
+    expect(isProtectedPath('/api/healthy')).toBe(true) // exact match only, no prefix over-exclusion
+  })
 })

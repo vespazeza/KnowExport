@@ -7,7 +7,11 @@ export const isProtectedPath = (pathname: string): boolean =>
   pathname !== '/register' &&
   !pathname.startsWith('/register/') &&
   pathname !== '/api/auth' &&
-  !pathname.startsWith('/api/auth/')
+  !pathname.startsWith('/api/auth/') &&
+  // Liveness check for orchestration/load-balancer probes — these never
+  // carry a session cookie, so gating it behind login would make every
+  // health check report the app as down.
+  pathname !== '/api/health'
 
 export const config = {
   matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
