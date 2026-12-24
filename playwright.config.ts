@@ -19,5 +19,9 @@ export default defineConfig({
     url: `http://localhost:${port}/login`,
     timeout: 180_000,
     reuseExistingServer: false,
+    // Separate build output dir so this build can run alongside a live
+    // `next dev` (e.g. port 3100) without the two writing to the same
+    // .next/ and corrupting each other's cache.
+    env: { NEXT_DIST_DIR: '.next-e2e' },
   },
 })
