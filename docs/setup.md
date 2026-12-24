@@ -44,3 +44,9 @@ npm run dev
 npm test         # unit + integration (ต้องมี Postgres จาก docker compose up -d db ก่อน)
 npm run test:e2e # end-to-end (ต้องมี Postgres + seed ก่อน; จะ build และรันแอปเองผ่าน playwright.config.ts)
 ```
+
+## วิเคราะห์ด้วย AI (ระยะที่ 3)
+
+ค่าเริ่มต้น `AI_DRIVER=fake` ใช้สำหรับพัฒนาและทดสอบ — ไม่เรียก API จริง ตอบกลับด้วยผลวิเคราะห์ตัวอย่างที่คงที่ (deterministic) จึงรันเทสต์ซ้ำได้โดยไม่มีค่าใช้จ่ายและไม่ต้องมีคีย์จริง ตั้งเป็น `AI_DRIVER=anthropic` พร้อมกรอก `ANTHROPIC_API_KEY` จริงเมื่อต้องการให้ Claude วิเคราะห์เอกสารจริงใน production
+
+เนื้อหาเอกสารที่สกัดได้และคำตอบดิบจาก AI จะไม่ถูกบันทึกลง log หรือ audit log เด็ดขาด (ดู global constraint ในแผนระยะที่ 3) — หากต้องการ diagnose ความล้มเหลว ให้ดูได้แค่ itemId และข้อความ error เท่านั้น

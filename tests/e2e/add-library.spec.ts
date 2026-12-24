@@ -9,7 +9,7 @@ test('uploading a PDF, a Word doc, and an Excel file each creates a searchable i
     'tests/e2e/fixtures/example.docx',
     'tests/e2e/fixtures/example.xlsx',
   ])
-  await page.getByRole('button', { name: 'บันทึกและวิเคราะห์ไฟล์' }).click()
+  await page.getByRole('button', { name: 'บันทึกอย่างเดียว' }).click()
   // stays on /add and shows what was just saved, rather than navigating away
   await expect(page.getByText('บันทึกสำเร็จ', { exact: false })).toBeVisible()
   await expect(page.getByText('example', { exact: false }).first()).toBeVisible()
@@ -22,7 +22,7 @@ test('uploading a PDF, a Word doc, and an Excel file each creates a searchable i
 test('pasting an already-saved link is flagged, not rejected', async ({ page }) => {
   await loginAsAdmin(page)
   await page.goto('/add')
-  await page.getByLabel('หนึ่งบรรทัดต่อหนึ่งลิงก์ ระบบเทียบให้ว่าเคยเก็บแล้วหรือยัง').fill('https://www.dft.go.th')
+  await page.getByLabel('หนึ่งบรรทัดต่อหนึ่งรายการ ใส่ลิงก์หรือข้อความอื่นก็ได้ ระบบเทียบให้ว่าเคยเก็บแล้วหรือยัง').fill('https://www.dft.go.th')
   await expect(page.getByText('มีในคลังแล้ว')).toBeVisible()
 })
 

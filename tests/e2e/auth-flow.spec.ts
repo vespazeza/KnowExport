@@ -8,7 +8,7 @@ test('unauthenticated visits to any protected path redirect to /login', async ({
 
 test('logging in with the seeded admin reaches the shell', async ({ page }) => {
   await loginAsAdmin(page)
-  await expect(page.getByRole('heading', { name: 'วันนี้ค้นเรื่องส่งออกอะไรดี' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'คลังข้อมูล' })).toBeVisible()
 })
 
 test('registering a new account then logging in reaches the shell', async ({ page }) => {
@@ -24,5 +24,5 @@ test('registering a new account then logging in reaches the shell', async ({ pag
   await page.getByLabel('อีเมล', { exact: true }).fill(email)
   await page.getByLabel('รหัสผ่าน', { exact: true }).fill('password1')
   await page.getByRole('button', { name: 'เข้าสู่ระบบ' }).click()
-  await expect(page.getByRole('heading', { name: 'วันนี้ค้นเรื่องส่งออกอะไรดี' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'คลังข้อมูล' })).toBeVisible()
 })
