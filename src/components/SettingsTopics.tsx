@@ -2,9 +2,9 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { createTopic, renameTopic, deleteTopic, setTopicActive } from '@/app/(app)/settings/actions'
+import { createTopic, updateTopic, deleteTopic, setTopicActive } from '@/app/(app)/settings/actions'
 
-export type SettingsTopic = { id: string; name: string; active: boolean; count: number }
+export type SettingsTopic = { id: string; name: string; description: string | null; active: boolean; count: number }
 
 const inputStyle: React.CSSProperties = {
   boxSizing: 'border-box',
@@ -37,26 +37,29 @@ const buttonBase: React.CSSProperties = {
 export default function SettingsTopics({ topics }: { topics: SettingsTopic[] }) {
   const router = useRouter()
   const [newName, setNewName] = useState('')
+  const [newDescription, setNewDescription] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editingName, setEditingName] = useState('')
+  const [editingDescription, setEditingDescription] = useState('')
   const [error, setError] = useState('')
   const [busyId, setBusyId] = useState<string | null>(null)
 
   async function handleCreate() {
     setError('')
-    const result = await createTopic(newName)
+    const result = await createTopic(newName, newDescription)
     if (!result.ok) {
       setError(result.error)
       return
     }
     setNewName('')
+    setNewDescription('')
     router.refresh()
   }
 
   async function handleRename(id: string) {
     setError('')
     setBusyId(id)
-    const result = await renameTopic(id, editingName)
+    const result = await updateTopic(id, editingName, editingDescription)
     setBusyId(null)
     if (!result.ok) {
       setError(result.error)
@@ -137,6 +140,13 @@ export default function SettingsTopics({ topics }: { topics: SettingsTopic[] }) 
             onChange={(e) => setNewName(e.target.value)}
             style={{ ...inputStyle, flex: '1 1 260px' }}
           />
+          <textarea
+            aria-label="รายละเอียดข้อมูลที่ติดตาม"
+            placeholder="รายละเอียดข้อมูลที่ติดตาม (ถ้ามี)"
+            value={newDescription}
+            onChange={(e) => setNewDescription(e.target.value)}
+            style={{ ...inputStyle, flex: '2 1 320px', minHeight: 44, lineHeight: 1.5, resize: 'vertical' }}
+          />
           <button type="button" onClick={handleCreate} style={{ ...buttonBase, background: 'var(--color-primary)', color: '#ffffff' }}>
             เพิ่ม
           </button>
@@ -161,31 +171,49 @@ export default function SettingsTopics({ topics }: { topics: SettingsTopic[] }) 
               >
                 <div style={{ flex: '1 1 220px', minWidth: 0 }}>
                   {editingId === topic.id ? (
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                      <input
-                        type="text"
-                        aria-label={`แก้ชื่อ ${topic.name}`}
-                        value={editingName}
-                        onChange={(e) => setEditingName(e.target.value)}
-                        style={{ ...inputStyle, flex: '1 1 160px' }}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                        <input
+                          type="text"
+                          aria-label={`แก้ชื่อ ${topic.name}`}
+                          value={editingName}
+                          onChange={(e) => setEditingName(e.target.value)}
+                          style={{ ...inputStyle, flex: '1 1 160px' }}
+                        />
+                      </div>
+                      <textarea
+                        aria-label={`แก้รายละเอียด ${topic.name}`}
+                        placeholder="รายละเอียดข้อมูลที่ติดตาม (ถ้ามี)"
+                        value={editingDescription}
+                        onChange={(e) => setEditingDescription(e.target.value)}
+                        style={{ ...inputStyle, minHeight: 44, lineHeight: 1.5, resize: 'vertical' }}
                       />
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => handleRename(topic.id)}
-                        style={{ ...buttonBase, background: 'var(--color-primary)', color: '#ffffff' }}
-                      >
-                        บันทึก
-                      </button>
-                      <button type="button" onClick={() => setEditingId(null)} style={{ ...buttonBase, background: '#E6EAF3', color: 'var(--color-ink)' }}>
-                        ยกเลิก
-                      </button>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => handleRename(topic.id)}
+                          style={{ ...buttonBase, background: 'var(--color-primary)', color: '#ffffff' }}
+                        >
+                          บันทึก
+                        </button>
+                        <button type="button" onClick={() => setEditingId(null)} style={{ ...buttonBase, background: '#E6EAF3', color: 'var(--color-ink)' }}>
+                          ยกเลิก
+                        </button>
+                      </div>
                     </div>
                   ) : (
-                    <strong style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>
-                      {topic.name}
-                      {!topic.active ? <span style={{ marginLeft: 8, fontSize: 14, fontWeight: 500, color: 'var(--color-ink-muted)' }}>(ปิดใช้งาน)</span> : null}
-                    </strong>
+                    <>
+                      <strong style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>
+                        {topic.name}
+                        {!topic.active ? <span style={{ marginLeft: 8, fontSize: 14, fontWeight: 500, color: 'var(--color-ink-muted)' }}>(ปิดใช้งาน)</span> : null}
+                      </strong>
+                      {topic.description ? (
+                        <span style={{ display: 'block', fontSize: 14, color: 'var(--color-ink-muted)', overflowWrap: 'anywhere' }}>
+                          {topic.description}
+                        </span>
+                      ) : null}
+                    </>
                   )}
                 </div>
                 <span style={{ flex: '0 0 auto', fontSize: 14, color: 'var(--color-ink-muted)' }}>{topic.count} รายการ</span>
@@ -197,6 +225,7 @@ export default function SettingsTopics({ topics }: { topics: SettingsTopic[] }) 
                       onClick={() => {
                         setEditingId(topic.id)
                         setEditingName(topic.name)
+                        setEditingDescription(topic.description ?? '')
                       }}
                       style={{ ...buttonBase, background: '#E6EAF3', color: 'var(--color-ink)' }}
                     >

@@ -21,16 +21,17 @@ function isUniqueNameConflict(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
 }
 
-export async function createTopic(nameRaw: string): Promise<ActionResult> {
+export async function createTopic(nameRaw: string, descriptionRaw: string = ''): Promise<ActionResult> {
   const admin = await requireAdmin()
   if (!admin.ok) return admin
 
   const name = nameRaw.trim()
   if (!name) return { ok: false, error: 'กรุณาระบุชื่อประเภทข้อมูล' }
+  const description = descriptionRaw.trim() || null
 
   let topic
   try {
-    topic = await prisma.topic.create({ data: { name } })
+    topic = await prisma.topic.create({ data: { name, description } })
   } catch (error) {
     if (isUniqueNameConflict(error)) return { ok: false, error: 'มีชื่อนี้อยู่แล้ว' }
     throw error
@@ -42,21 +43,22 @@ export async function createTopic(nameRaw: string): Promise<ActionResult> {
   return { ok: true }
 }
 
-export async function renameTopic(id: string, nameRaw: string): Promise<ActionResult> {
+export async function updateTopic(id: string, nameRaw: string, descriptionRaw: string = ''): Promise<ActionResult> {
   const admin = await requireAdmin()
   if (!admin.ok) return admin
 
   const name = nameRaw.trim()
   if (!name) return { ok: false, error: 'กรุณาระบุชื่อประเภทข้อมูล' }
+  const description = descriptionRaw.trim() || null
 
   try {
-    await prisma.topic.update({ where: { id }, data: { name } })
+    await prisma.topic.update({ where: { id }, data: { name, description } })
   } catch (error) {
     if (isUniqueNameConflict(error)) return { ok: false, error: 'มีชื่อนี้อยู่แล้ว' }
     throw error
   }
 
-  await recordAudit({ userId: admin.userId, action: 'แก้ชื่อประเภทข้อมูล', detail: { topicId: id, name } })
+  await recordAudit({ userId: admin.userId, action: 'แก้ไขประเภทข้อมูล', detail: { topicId: id, name } })
   revalidatePath('/settings')
   revalidatePath('/add')
   return { ok: true }

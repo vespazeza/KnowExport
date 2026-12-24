@@ -7,7 +7,7 @@ import { prisma } from '@/lib/prisma'
 import { runSeed } from '../../prisma/seed'
 import { resetDb } from '../helpers/reset-db'
 import { createLinkItem } from '@/lib/items'
-import { createTopic, renameTopic, deleteTopic, setTopicActive } from '@/app/(app)/settings/actions'
+import { createTopic, updateTopic, deleteTopic, setTopicActive } from '@/app/(app)/settings/actions'
 
 vi.mock('next-auth', () => ({ getServerSession: vi.fn() }))
 vi.mock('@/lib/auth', () => ({ authOptions: {} }))
@@ -32,21 +32,37 @@ describe('settings actions', () => {
     expect(await prisma.topic.findUnique({ where: { name: 'ทดสอบ' } })).toBeNull()
   })
 
-  test('creates a topic that defaults to active', async () => {
+  test('creates a topic that defaults to active, with an optional description', async () => {
     await asAdmin()
-    const result = await createTopic('ประกันสังคม')
+    const result = await createTopic('ประกันสังคม', 'เรื่องที่เกี่ยวกับประกันสังคมของแรงงาน')
     expect(result).toMatchObject({ ok: true })
     const topic = await prisma.topic.findUniqueOrThrow({ where: { name: 'ประกันสังคม' } })
     expect(topic.active).toBe(true)
+    expect(topic.description).toBe('เรื่องที่เกี่ยวกับประกันสังคมของแรงงาน')
+  })
+
+  test('stores a blank description as null, not an empty string', async () => {
+    await asAdmin()
+    await createTopic('ไม่มีคำอธิบาย', '   ')
+    const topic = await prisma.topic.findUniqueOrThrow({ where: { name: 'ไม่มีคำอธิบาย' } })
+    expect(topic.description).toBeNull()
   })
 
   test('rejects renaming to a name that already exists', async () => {
     await asAdmin()
     const a = await prisma.topic.create({ data: { name: 'เอ' } })
     await prisma.topic.create({ data: { name: 'บี' } })
-    const result = await renameTopic(a.id, 'บี')
+    const result = await updateTopic(a.id, 'บี', '')
     expect(result).toMatchObject({ ok: false })
     expect((await prisma.topic.findUniqueOrThrow({ where: { id: a.id } })).name).toBe('เอ')
+  })
+
+  test('updates a topic\'s description', async () => {
+    await asAdmin()
+    const topic = await prisma.topic.create({ data: { name: 'ซี' } })
+    const result = await updateTopic(topic.id, 'ซี', 'คำอธิบายใหม่')
+    expect(result).toMatchObject({ ok: true })
+    expect((await prisma.topic.findUniqueOrThrow({ where: { id: topic.id } })).description).toBe('คำอธิบายใหม่')
   })
 
   test('blocks deleting a topic that still has items, with a clear error', async () => {
