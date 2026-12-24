@@ -41,7 +41,7 @@ describe('AddForm', () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     render(<AddForm topics={topics} />)
 
-    await user.type(screen.getByLabelText('หนึ่งบรรทัดต่อหนึ่งลิงก์ ระบบเทียบให้ว่าเคยเก็บแล้วหรือยัง'), 'https://example.com')
+    await user.type(screen.getByLabelText('หนึ่งบรรทัดต่อหนึ่งรายการ ใส่ลิงก์หรือข้อความอื่นก็ได้ ระบบเทียบให้ว่าเคยเก็บแล้วหรือยัง'), 'https://example.com')
     await vi.advanceTimersByTimeAsync(400)
     vi.useRealTimers()
   })

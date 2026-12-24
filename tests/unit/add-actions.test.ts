@@ -12,6 +12,7 @@ import { checkLinks, submitAdd } from '@/app/(app)/add/actions'
 
 vi.mock('next-auth', () => ({ getServerSession: vi.fn() }))
 vi.mock('@/lib/auth', () => ({ authOptions: {} }))
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 
 beforeEach(async () => {
   await resetDb(prisma)
@@ -21,9 +22,9 @@ beforeEach(async () => {
 })
 
 describe('checkLinks', () => {
-  test('reports an invalid line and a valid new line', async () => {
-    const results = await checkLinks('not a url\nhttps://example.com/new-page')
-    expect(results[0]).toMatchObject({ ok: false })
+  test('accepts a non-URL line as a plain reference alongside a valid new link', async () => {
+    const results = await checkLinks('Facebook เพจกรมศุลกากร\nhttps://example.com/new-page')
+    expect(results[0]).toMatchObject({ ok: true, host: 'Facebook เพจกรมศุลกากร' })
     expect(results[1]).toMatchObject({ ok: true, host: 'example.com/new-page' })
   })
 
@@ -76,6 +77,19 @@ describe('submitAdd', () => {
     const result = await submitAdd(fd)
     expect(result).toMatchObject({ ok: false })
     expect(await prisma.item.count()).toBe(before)
+  })
+
+  test('saves a non-URL line as a plain reference item, not a link', async () => {
+    const topic = await prisma.topic.findFirstOrThrow()
+    const fd = new FormData()
+    fd.set('topicId', topic.id)
+    fd.set('links', 'Facebook เพจกรมศุลกากร')
+
+    const result = await submitAdd(fd)
+    expect(result).toMatchObject({ ok: true, createdCount: 1 })
+
+    const item = await prisma.item.findFirstOrThrow({ where: { title: 'Facebook เพจกรมศุลกากร' } })
+    expect(item).toMatchObject({ type: 'LINK', url: null })
   })
 
   test('rejects an unknown topicId with a clear error, before creating anything', async () => {

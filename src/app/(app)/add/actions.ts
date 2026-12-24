@@ -32,7 +32,7 @@ export async function checkLinks(rawLines: string): Promise<LinkCheckResult[]> {
   for (const line of splitLines(rawLines)) {
     const normalized = normalizeUrl(line)
     if (!normalized) {
-      results.push({ host: line, ok: false, note: 'ลิงก์ไม่ถูกต้อง' })
+      results.push({ host: line, ok: true, note: 'บันทึกเป็นข้อความอ้างอิง' })
       continue
     }
 
@@ -52,7 +52,7 @@ export type SubmitAddResult = { ok: true; createdCount: number } | { ok: false; 
 
 export async function submitAdd(formData: FormData): Promise<SubmitAddResult> {
   const linksRaw = (formData.get('links') as string | null) ?? ''
-  const links = splitLines(linksRaw).map(normalizeUrl).filter((url): url is string => url !== null)
+  const links = splitLines(linksRaw).map((raw) => ({ raw, url: normalizeUrl(raw) }))
   const files = formData.getAll('files').filter((f): f is File => f instanceof File && f.size > 0)
 
   if (links.length === 0 && files.length === 0) {
@@ -104,9 +104,13 @@ export async function submitAdd(formData: FormData): Promise<SubmitAddResult> {
   }
 
   try {
-    for (const url of links) {
-      const title = (await fetchLinkTitle(url)) ?? url
-      await createLinkItem({ ...shared, url, title })
+    for (const link of links) {
+      if (link.url) {
+        const title = (await fetchLinkTitle(link.url)) ?? link.url
+        await createLinkItem({ ...shared, url: link.url, title })
+      } else {
+        await createLinkItem({ ...shared, title: link.raw })
+      }
     }
 
     for (const { file, buffer, itemType, mime } of validatedFiles) {

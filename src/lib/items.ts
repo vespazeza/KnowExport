@@ -48,9 +48,12 @@ type SharedCreateInput = {
   createdById: string
 }
 
-export async function createLinkItem(input: SharedCreateInput & { url: string }): Promise<Item> {
-  const normalizedUrl = normalizeUrl(input.url)
-  if (!normalizedUrl) throw new Error(`invalid url: ${input.url}`)
+export async function createLinkItem(input: SharedCreateInput & { url?: string }): Promise<Item> {
+  let normalizedUrl: string | null = null
+  if (input.url !== undefined) {
+    normalizedUrl = normalizeUrl(input.url)
+    if (!normalizedUrl) throw new Error(`invalid url: ${input.url}`)
+  }
 
   const replacesItemId = await resolveReplacesItemId(input.replacesRegNo)
 

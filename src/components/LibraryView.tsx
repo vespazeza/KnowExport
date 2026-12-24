@@ -41,8 +41,8 @@ const STATUS_DOT: Record<ItemStatus, string> = {
 const STATUS_FILTER_OPTIONS: ItemStatus[] = ['PENDING_ANALYSIS', 'PENDING_REVIEW', 'PUBLISHED', 'LINK_SAVED']
 const KIND_FILTER_OPTIONS: ItemType[] = ['LINK', 'PDF', 'WORD', 'EXCEL']
 
-function rowAction(row: ItemRow): { href: string; label: string } {
-  if (row.type === 'LINK') return { href: row.url ?? '#', label: 'เปิดลิงก์' }
+function rowAction(row: ItemRow): { href: string | null; label: string } {
+  if (row.type === 'LINK') return row.url ? { href: row.url, label: 'เปิดลิงก์' } : { href: null, label: 'ไม่มีลิงก์' }
   if (row.status === 'PUBLISHED') return { href: `/publish/${row.id}`, label: 'ดูสื่อ' }
   if (row.status === 'PENDING_ANALYSIS') return { href: `/review/${row.id}`, label: 'วิเคราะห์' }
   return { href: `/review/${row.id}`, label: 'ตรวจสรุป' }
@@ -583,25 +583,44 @@ export default function LibraryView({
                           </span>
                         </td>
                         <td style={{ ...tdStyle, textAlign: 'right' }}>
-                          <a
-                            href={action.href}
-                            aria-label={`${action.label} ${row.title}`}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              minHeight: 44,
-                              padding: '0 16px',
-                              borderRadius: 12,
-                              background: '#EDF1FF',
-                              color: '#1D3AC4',
-                              fontWeight: 600,
-                              textDecoration: 'none',
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            {action.label}
-                          </a>
+                          {action.href ? (
+                            <a
+                              href={action.href}
+                              aria-label={`${action.label} ${row.title}`}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                minHeight: 44,
+                                padding: '0 16px',
+                                borderRadius: 12,
+                                background: '#EDF1FF',
+                                color: '#1D3AC4',
+                                fontWeight: 600,
+                                textDecoration: 'none',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {action.label}
+                            </a>
+                          ) : (
+                            <span
+                              aria-label={`${action.label} ${row.title}`}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                minHeight: 44,
+                                padding: '0 16px',
+                                borderRadius: 12,
+                                color: 'var(--color-ink-muted)',
+                                fontWeight: 600,
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {action.label}
+                            </span>
+                          )}
                         </td>
                       </tr>
                     )

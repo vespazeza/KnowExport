@@ -179,9 +179,9 @@ export default function AddForm({ topics }: { topics: { id: string; name: string
             gap: 16,
           }}
         >
-          <h2 style={{ margin: 0, fontSize: 21, fontWeight: 600 }}>วางลิงก์</h2>
+          <h2 style={{ margin: 0, fontSize: 21, fontWeight: 600 }}>วางลิงก์หรือข้อมูลอ้างอิง</h2>
           <label htmlFor="links" style={{ margin: 0, color: 'var(--color-ink-muted)' }}>
-            หนึ่งบรรทัดต่อหนึ่งลิงก์ ระบบเทียบให้ว่าเคยเก็บแล้วหรือยัง
+            หนึ่งบรรทัดต่อหนึ่งรายการ ใส่ลิงก์หรือข้อความอื่นก็ได้ ระบบเทียบให้ว่าเคยเก็บแล้วหรือยัง
           </label>
           <textarea
             id="links"
@@ -415,7 +415,7 @@ export default function AddForm({ topics }: { topics: { id: string; name: string
 
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
         <p style={{ margin: 0, color: 'var(--color-ink-muted)' }}>
-          พร้อมบันทึก {okLinkCount} ลิงก์ และ {files.length} ไฟล์
+          พร้อมบันทึก {okLinkCount} รายการ และ {files.length} ไฟล์
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
           <button
