@@ -84,6 +84,32 @@ describe('LibraryView', () => {
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/โหลดข้อมูลไม่สำเร็จ/))
   })
 
+  test('filters by topic via a dropdown, not a row of toggle buttons', async () => {
+    vi.mocked(searchItemsAction).mockResolvedValue({ rows: [row('1', 'รายการแรก')], total: 1 })
+    render(
+      <LibraryView
+        topics={[
+          { id: 't1', name: 'หัวข้อ 1', count: 1 },
+          { id: 't2', name: 'หัวข้อ 2', count: 3 },
+        ]}
+        initialRows={[row('1', 'รายการแรก')]}
+        initialTotal={1}
+        pendingReview={null}
+        pendingAnalysis={null}
+        latestMedia={null}
+        canDelete={false}
+      />
+    )
+
+    const select = screen.getByLabelText('ประเภทข้อมูล') as HTMLSelectElement
+    await userEvent.selectOptions(select, 't2')
+
+    expect(select.value).toBe('t2')
+    await waitFor(() =>
+      expect(vi.mocked(searchItemsAction)).toHaveBeenCalledWith(expect.objectContaining({ topicId: 't2' }))
+    )
+  })
+
   test('hides the delete button when canDelete is false', () => {
     render(
       <LibraryView

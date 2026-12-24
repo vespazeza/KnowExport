@@ -276,61 +276,34 @@ export default function LibraryView({
       ) : null}
 
       <section aria-label="รายการในคลัง" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <div role="group" aria-label="ประเภทข้อมูล" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          <button
-            type="button"
-            onClick={() => setState((s) => ({ ...s, topicId: '' }))}
-            aria-pressed={state.topicId === ''}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxWidth: 320 }}>
+          <label htmlFor="topic-filter" style={{ fontSize: 15, fontWeight: 600 }}>
+            ประเภทข้อมูล
+          </label>
+          <select
+            id="topic-filter"
+            value={state.topicId}
+            onChange={(e) => setState((s) => ({ ...s, topicId: e.target.value }))}
             style={{
-              minHeight: 46,
-              padding: '0 18px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 10,
-              border: 0,
-              borderRadius: 99,
-              cursor: 'pointer',
+              boxSizing: 'border-box',
+              width: '100%',
+              minHeight: 48,
+              padding: '10px 14px',
+              border: '1px solid #7D889B',
+              borderRadius: 'var(--radius-control)',
+              background: '#ffffff',
+              color: 'var(--color-ink)',
               fontFamily: 'Sarabun, Tahoma, sans-serif',
               fontSize: 16,
-              fontWeight: 500,
-              background: state.topicId === '' ? '#101828' : '#ffffff',
-              color: state.topicId === '' ? '#ffffff' : 'var(--color-ink)',
             }}
           >
-            ทุกประเภทข้อมูล
-            <span style={{ fontSize: 14, color: state.topicId === '' ? '#D5DAE5' : 'var(--color-ink-muted)' }}>
-              {topics.reduce((sum, t) => sum + t.count, 0)}
-            </span>
-          </button>
-          {topics.map((t) => {
-            const on = state.topicId === t.id
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setState((s) => ({ ...s, topicId: t.id }))}
-                aria-pressed={on}
-                style={{
-                  minHeight: 46,
-                  padding: '0 18px',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 10,
-                  border: 0,
-                  borderRadius: 99,
-                  cursor: 'pointer',
-                  fontFamily: 'Sarabun, Tahoma, sans-serif',
-                  fontSize: 16,
-                  fontWeight: 500,
-                  background: on ? '#101828' : '#ffffff',
-                  color: on ? '#ffffff' : 'var(--color-ink)',
-                }}
-              >
-                {t.name}
-                <span style={{ fontSize: 14, color: on ? '#D5DAE5' : 'var(--color-ink-muted)' }}>{t.count}</span>
-              </button>
-            )
-          })}
+            <option value="">ทุกประเภทข้อมูล ({topics.reduce((sum, t) => sum + t.count, 0)})</option>
+            {topics.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name} ({t.count})
+              </option>
+            ))}
+          </select>
         </div>
 
         <div
