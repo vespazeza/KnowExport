@@ -2,6 +2,11 @@ import { prisma } from '@/lib/prisma'
 import { searchItems } from '@/lib/items'
 import LibraryView from '@/components/LibraryView'
 
+// Live dashboard data behind an already-dynamic auth layout — not a
+// candidate for a static prerendered shell, so opt out the same way the
+// (app) layout does instead of wrapping every query in Suspense.
+export const instant = false
+
 export default async function LibraryPage() {
   const [topicsRaw, counts, pendingReview, pendingAnalysis, latestMedia, initial] = await Promise.all([
     prisma.topic.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' } }),

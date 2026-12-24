@@ -1,5 +1,6 @@
 import { getServerSession } from 'next-auth'
 import { redirect } from 'next/navigation'
+import { connection } from 'next/server'
 import { authOptions } from '@/lib/auth'
 import SidebarNav from '@/components/SidebarNav'
 import Logo from '@/components/Logo'
@@ -12,6 +13,11 @@ import UserMenu from '@/components/UserMenu'
 export const instant = false
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  // getServerSession reads the session cookie, but next-auth also calls
+  // synchronous crypto internally (e.g. randomBytes) before that cookie
+  // read happens — Cache Components flags that as an unstable prerender
+  // value unless we explicitly wait for the real request first.
+  await connection()
   const session = await getServerSession(authOptions)
 
   if (!session) {
