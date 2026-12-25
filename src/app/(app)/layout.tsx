@@ -27,7 +27,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexWrap: 'wrap', alignItems: 'stretch' }}>
       <SidebarNav
-        role={session.user.role}
         logo={<Logo />}
         footer={<UserMenu name={session.user.name ?? ''} role={session.user.role} />}
       />

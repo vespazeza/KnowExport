@@ -20,12 +20,7 @@ describe('Sidebar', () => {
     expect(screen.getByTestId('logo-slot')).toBeInTheDocument()
   })
 
-  test.each(['ADMIN', 'STAFF', 'REVIEWER'] as const)('shows the settings link regardless of role (%s)', (role) => {
-    render(<Sidebar activePath="/" role={role} />)
-    expect(screen.getByRole('link', { name: 'ตั้งค่า' })).toBeInTheDocument()
-  })
-
-  test('shows the settings link even when no role is given', () => {
+  test('always shows the settings link — topic management has no role restriction', () => {
     render(<Sidebar activePath="/" />)
     expect(screen.getByRole('link', { name: 'ตั้งค่า' })).toBeInTheDocument()
   })

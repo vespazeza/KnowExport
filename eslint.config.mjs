@@ -12,6 +12,11 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Playwright's e2e production build uses its own distDir (see
+    // next.config.ts's NEXT_DIST_DIR) so it never collides with a live
+    // `next dev`'s .next/ — eslint-config-next's default ignores only
+    // know about the standard name, so this one needs listing explicitly.
+    ".next-e2e/**",
     // Vendored design export (minified bundles) and this plan's scratch
     // workspace — neither is first-party source.
     "design/**",

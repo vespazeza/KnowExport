@@ -1,7 +1,6 @@
 'use client'
 
 import { usePathname } from 'next/navigation'
-import type { Role } from '@prisma/client'
 import Sidebar from '@/components/Sidebar'
 
 // Sidebar itself stays a plain, prop-driven component so it is easy to
@@ -12,14 +11,12 @@ import Sidebar from '@/components/Sidebar'
 // prop — a Server Component can be passed as children/props into a
 // Client Component, just not imported directly by one.
 export default function SidebarNav({
-  role,
   logo,
   footer,
 }: {
-  role?: Role
   logo?: React.ReactNode
   footer?: React.ReactNode
 }) {
   const pathname = usePathname()
-  return <Sidebar activePath={pathname} role={role} logo={logo} footer={footer} />
+  return <Sidebar activePath={pathname} logo={logo} footer={footer} />
 }

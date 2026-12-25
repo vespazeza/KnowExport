@@ -1,5 +1,3 @@
-import type { Role } from '@prisma/client'
-
 type NavItem = {
   href: string
   label: string
@@ -116,12 +114,10 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
 
 export default function Sidebar({
   activePath,
-  role,
   logo,
   footer,
 }: {
   activePath: string
-  role?: Role
   logo?: React.ReactNode
   footer?: React.ReactNode
 }) {
