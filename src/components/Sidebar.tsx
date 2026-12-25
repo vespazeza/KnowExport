@@ -162,11 +162,9 @@ export default function Sidebar({
             ))}
           </div>
         ))}
-        {role === 'ADMIN' ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingTop: 12, borderTop: '1px solid #3A1322' }}>
-            <NavLink item={SETTINGS_NAV_ITEM} active={isActive(activePath, SETTINGS_NAV_ITEM.href)} />
-          </div>
-        ) : null}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingTop: 12, borderTop: '1px solid #3A1322' }}>
+          <NavLink item={SETTINGS_NAV_ITEM} active={isActive(activePath, SETTINGS_NAV_ITEM.href)} />
+        </div>
       </nav>
       {footer ? <div style={{ marginTop: 'auto' }}>{footer}</div> : null}
     </aside>

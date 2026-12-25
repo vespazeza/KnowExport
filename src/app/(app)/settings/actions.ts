@@ -9,10 +9,13 @@ import { recordAudit } from '@/lib/audit'
 
 export type ActionResult = { ok: true } | { ok: false; error: string }
 
-async function requireAdmin(): Promise<{ ok: true; userId: string } | { ok: false; error: string }> {
+// Topic management isn't restricted to any particular role — any signed-in
+// user reaching this far already passed the (app) layout's auth gate, so
+// this only needs to read the user id for the audit trail, not re-check it.
+async function requireAuth(): Promise<{ ok: true; userId: string } | { ok: false; error: string }> {
   const session = await getServerSession(authOptions)
-  if (session?.user?.role !== 'ADMIN') {
-    return { ok: false, error: 'ไม่มีสิทธิ์ดำเนินการ' }
+  if (!session?.user?.id) {
+    return { ok: false, error: 'กรุณาเข้าสู่ระบบใหม่' }
   }
   return { ok: true, userId: session.user.id }
 }
@@ -35,8 +38,8 @@ async function auditSafely(...args: Parameters<typeof recordAudit>): Promise<voi
 }
 
 export async function createTopic(nameRaw: string, descriptionRaw: string = ''): Promise<ActionResult> {
-  const admin = await requireAdmin()
-  if (!admin.ok) return admin
+  const auth = await requireAuth()
+  if (!auth.ok) return auth
 
   const name = nameRaw.trim()
   if (!name) return { ok: false, error: 'กรุณาระบุชื่อประเภทข้อมูล' }
@@ -50,15 +53,15 @@ export async function createTopic(nameRaw: string, descriptionRaw: string = ''):
     throw error
   }
 
-  await auditSafely({ userId: admin.userId, action: 'เพิ่มประเภทข้อมูล', detail: { topicId: topic.id, name } })
+  await auditSafely({ userId: auth.userId, action: 'เพิ่มประเภทข้อมูล', detail: { topicId: topic.id, name } })
   revalidatePath('/settings')
   revalidatePath('/add')
   return { ok: true }
 }
 
 export async function updateTopic(id: string, nameRaw: string, descriptionRaw: string = ''): Promise<ActionResult> {
-  const admin = await requireAdmin()
-  if (!admin.ok) return admin
+  const auth = await requireAuth()
+  if (!auth.ok) return auth
 
   const name = nameRaw.trim()
   if (!name) return { ok: false, error: 'กรุณาระบุชื่อประเภทข้อมูล' }
@@ -71,15 +74,15 @@ export async function updateTopic(id: string, nameRaw: string, descriptionRaw: s
     throw error
   }
 
-  await auditSafely({ userId: admin.userId, action: 'แก้ไขประเภทข้อมูล', detail: { topicId: id, name } })
+  await auditSafely({ userId: auth.userId, action: 'แก้ไขประเภทข้อมูล', detail: { topicId: id, name } })
   revalidatePath('/settings')
   revalidatePath('/add')
   return { ok: true }
 }
 
 export async function deleteTopic(id: string): Promise<ActionResult> {
-  const admin = await requireAdmin()
-  if (!admin.ok) return admin
+  const auth = await requireAuth()
+  if (!auth.ok) return auth
 
   const itemCount = await prisma.item.count({ where: { topicId: id } })
   if (itemCount > 0) {
@@ -87,19 +90,19 @@ export async function deleteTopic(id: string): Promise<ActionResult> {
   }
 
   await prisma.topic.delete({ where: { id } })
-  await auditSafely({ userId: admin.userId, action: 'ลบประเภทข้อมูล', detail: { topicId: id } })
+  await auditSafely({ userId: auth.userId, action: 'ลบประเภทข้อมูล', detail: { topicId: id } })
   revalidatePath('/settings')
   revalidatePath('/add')
   return { ok: true }
 }
 
 export async function setTopicActive(id: string, active: boolean): Promise<ActionResult> {
-  const admin = await requireAdmin()
-  if (!admin.ok) return admin
+  const auth = await requireAuth()
+  if (!auth.ok) return auth
 
   await prisma.topic.update({ where: { id }, data: { active } })
   await auditSafely({
-    userId: admin.userId,
+    userId: auth.userId,
     action: active ? 'เปิดการใช้งานประเภทข้อมูล' : 'ปิดการใช้งานประเภทข้อมูล',
     detail: { topicId: id },
   })
