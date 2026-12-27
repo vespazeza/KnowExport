@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { updateSummary, togglePointVerified } from '@/app/(app)/review/[id]/actions'
+import { updateSummary, updateItemTopic, togglePointVerified } from '@/app/(app)/review/[id]/actions'
 
 type ReviewItem = {
   id: string
@@ -23,6 +23,9 @@ type ReviewPoint = {
 type ReviewViewProps = {
   item: ReviewItem
   extractedText: string
+  topics: { id: string; name: string }[]
+  currentTopicId: string
+  suggestedTopic: { id: string; name: string } | null
   summary: { id: string; shortText: string; notFound: string[] }
   points: ReviewPoint[]
 }
@@ -50,13 +53,29 @@ const buttonBase: React.CSSProperties = {
   textDecoration: 'none',
 }
 
-export default function ReviewView({ item, extractedText, summary, points }: ReviewViewProps) {
+export default function ReviewView({
+  item,
+  extractedText,
+  topics,
+  currentTopicId,
+  suggestedTopic,
+  summary,
+  points,
+}: ReviewViewProps) {
   const [shortText, setShortText] = useState(summary.shortText)
+  const [topicId, setTopicId] = useState(currentTopicId)
   const [selectedPointId, setSelectedPointId] = useState<string | null>(null)
   const [verifiedIds, setVerifiedIds] = useState<Set<string>>(
     new Set(points.filter((p) => p.verifiedAt).map((p) => p.id))
   )
   const [, startTransition] = useTransition()
+
+  function applyTopic(newTopicId: string) {
+    setTopicId(newTopicId)
+    startTransition(() => {
+      updateItemTopic(item.id, newTopicId)
+    })
+  }
 
   const selectedPoint = points.find((p) => p.id === selectedPointId) ?? null
   const verifiedCount = points.filter((p) => verifiedIds.has(p.id)).length
@@ -148,6 +167,60 @@ export default function ReviewView({ item, extractedText, summary, points }: Rev
                 resize: 'vertical',
               }}
             />
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <label htmlFor="topic" style={{ margin: 0, fontSize: 21, lineHeight: 1.45, fontWeight: 600 }}>
+              ประเภทข้อมูล
+            </label>
+            {suggestedTopic && suggestedTopic.id !== topicId ? (
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '8px 16px',
+                  padding: '12px 16px',
+                  background: '#FFF0DE',
+                  borderRadius: 'var(--radius-control)',
+                }}
+              >
+                <span style={{ fontSize: 15, lineHeight: 1.6 }}>
+                  AI แนะนำ: <strong>{suggestedTopic.name}</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => applyTopic(suggestedTopic.id)}
+                  style={{ ...buttonBase, minHeight: 40, padding: '0 16px', fontSize: 14, background: 'var(--color-primary)', color: '#ffffff' }}
+                >
+                  ใช้คำแนะนำนี้
+                </button>
+              </div>
+            ) : null}
+            <select
+              id="topic"
+              value={topicId}
+              onChange={(e) => applyTopic(e.target.value)}
+              style={{
+                boxSizing: 'border-box',
+                width: '100%',
+                minHeight: 48,
+                padding: '10px 14px',
+                border: '1px solid #7D889B',
+                borderRadius: 'var(--radius-control)',
+                background: '#ffffff',
+                color: 'var(--color-ink)',
+                fontFamily: 'Sarabun, Tahoma, sans-serif',
+                fontSize: 16,
+              }}
+            >
+              {topics.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: '8px 16px' }}>

@@ -12,6 +12,9 @@ export const AnalysisResponseSchema = z.object({
   ),
   not_found: z.array(z.string()),
   full_text: z.string(),
+  // optional, not just nullable: tolerates an older/odd model response that
+  // omits the field entirely rather than failing the whole analysis over it
+  suggested_topic: z.string().nullable().optional(),
 })
 
 export type AnalysisResponse = z.infer<typeof AnalysisResponseSchema>

@@ -1,7 +1,7 @@
 import { PrismaClient } from '@prisma/client'
 import { PrismaPg } from '@prisma/adapter-pg'
 import { afterAll, beforeEach, describe, expect, test } from 'vitest'
-import { runSeed } from '../../prisma/seed'
+import { runSeed, TOPICS } from '../../prisma/seed'
 import { resetDb } from '../helpers/reset-db'
 
 const prisma = new PrismaClient({ adapter: new PrismaPg(process.env.DATABASE_URL!) })
@@ -15,10 +15,10 @@ afterAll(async () => {
 })
 
 describe('schema', () => {
-  test('topics seed is idempotent and has 6 rows', async () => {
+  test('topics seed is idempotent and matches the TOPICS list', async () => {
     await runSeed(prisma)
     await runSeed(prisma)
-    expect(await prisma.topic.count()).toBe(6)
+    expect(await prisma.topic.count()).toBe(TOPICS.length)
   })
 
   test('reg_no is unique at the database level', async () => {

@@ -22,6 +22,10 @@ export async function updateSummary(summaryId: string, shortText: string): Promi
   await prisma.summary.update({ where: { id: summaryId }, data: { shortText } })
 }
 
+export async function updateItemTopic(itemId: string, topicId: string): Promise<void> {
+  await prisma.item.update({ where: { id: itemId }, data: { topicId } })
+}
+
 export async function togglePointVerified(pointId: string, verified: boolean): Promise<void> {
   const session = await getServerSession(authOptions)
   if (!session?.user?.id) throw new Error('ต้องเข้าสู่ระบบก่อน')

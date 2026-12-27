@@ -156,4 +156,39 @@ describe('analyzeItem', () => {
     await expect(analyzeItem(item.id)).resolves.toBeUndefined()
     expect((await prisma.item.findUniqueOrThrow({ where: { id: item.id } })).status).toBe('ANALYSIS_FAILED')
   })
+
+  test('resolves suggested_topic to the matching active topic\'s id', async () => {
+    const topic = await prisma.topic.findFirstOrThrow({ where: { active: true } })
+    analyzeMock.mockResolvedValue(
+      JSON.stringify({
+        short_text: 'สรุป',
+        points: [],
+        not_found: [],
+        full_text: DOCUMENT_TEXT,
+        suggested_topic: topic.name,
+      })
+    )
+
+    const item = await makeWordItem()
+    await analyzeItem(item.id)
+
+    expect((await prisma.item.findUniqueOrThrow({ where: { id: item.id } })).suggestedTopicId).toBe(topic.id)
+  })
+
+  test('leaves suggestedTopicId null when the AI names a topic that does not exist', async () => {
+    analyzeMock.mockResolvedValue(
+      JSON.stringify({
+        short_text: 'สรุป',
+        points: [],
+        not_found: [],
+        full_text: DOCUMENT_TEXT,
+        suggested_topic: 'ประเภทที่ไม่มีอยู่จริงที่โมเดลแต่งขึ้นเอง',
+      })
+    )
+
+    const item = await makeWordItem()
+    await analyzeItem(item.id)
+
+    expect((await prisma.item.findUniqueOrThrow({ where: { id: item.id } })).suggestedTopicId).toBeNull()
+  })
 })

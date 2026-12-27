@@ -27,9 +27,14 @@ export async function analyzeItem(itemId: string): Promise<void> {
   const itemType = item.type as 'PDF' | 'WORD' | 'EXCEL'
 
   try {
+    const activeTopics = await prisma.topic.findMany({ where: { active: true }, select: { id: true, name: true } })
     const input = await buildAnalysisInput(itemType, fileAsset.storageKey)
-    const raw = await getAIClient().analyze(input, buildPrompt(itemType))
+    const raw = await getAIClient().analyze(input, buildPrompt(itemType, activeTopics.map((t) => t.name)))
     const parsed = parseAnalysisResponse(raw)
+    // Resolve by exact name match against the same active list the prompt
+    // offered — anything else (a hallucinated name, a since-renamed topic)
+    // is dropped rather than guessed at.
+    const suggestedTopicId = activeTopics.find((t) => t.name === parsed.suggested_topic)?.id ?? null
 
     // The document's own text, for verification and for storage as "the
     // original" — never the model's own full_text claim, which it could
@@ -64,7 +69,10 @@ export async function analyzeItem(itemId: string): Promise<void> {
         })
       }
 
-      await tx.item.update({ where: { id: item.id }, data: { status: 'PENDING_REVIEW', analysisError: null } })
+      await tx.item.update({
+        where: { id: item.id },
+        data: { status: 'PENDING_REVIEW', analysisError: null, suggestedTopicId },
+      })
     })
 
     await auditSafely({ userId: item.createdById, action: 'วิเคราะห์เอกสารด้วย AI', itemId: item.id })

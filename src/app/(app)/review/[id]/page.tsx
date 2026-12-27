@@ -33,6 +33,13 @@ export default async function ReviewItemPage({ params }: { params: Promise<{ id:
   const summary = item.summaries[0]
   const fileAsset = item.files[0]
 
+  const [topics, suggestedTopic] = await Promise.all([
+    prisma.topic.findMany({ where: { active: true }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
+    item.suggestedTopicId
+      ? prisma.topic.findUnique({ where: { id: item.suggestedTopicId }, select: { id: true, name: true } })
+      : null,
+  ])
+
   return (
     <ReviewView
       item={{
@@ -43,6 +50,9 @@ export default async function ReviewItemPage({ params }: { params: Promise<{ id:
         analysisError: item.analysisError,
       }}
       extractedText={fileAsset?.extractedText ?? ''}
+      topics={topics}
+      currentTopicId={item.topicId}
+      suggestedTopic={suggestedTopic}
       summary={{ id: summary?.id ?? '', shortText: summary?.shortText ?? '', notFound: summary?.notFound ?? [] }}
       points={(summary?.points ?? []).map((p) => ({
         id: p.id,

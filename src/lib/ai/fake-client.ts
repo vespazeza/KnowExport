@@ -20,6 +20,7 @@ export class FakeAIClient implements AIClient {
       ],
       not_found: [],
       full_text: fullText,
+      suggested_topic: null,
     })
   }
 }

@@ -83,6 +83,12 @@ model Item {
   replacedBy       Item?       @relation("ItemReplaces")
   status           ItemStatus
   analysisError    String?
+  // AI's best-guess topic name from analysis, resolved to an id server-side
+  // — a soft hint shown on the review page, never applied automatically. No
+  // FK (same reasoning as AuditLog.itemId): if the suggested topic is later
+  // renamed or deleted, the suggestion just goes stale, it doesn't need to
+  // block that change.
+  suggestedTopicId String?
   createdById      String
   createdBy        User        @relation("ItemCreatedBy", fields: [createdById], references: [id])
   createdAt        DateTime    @default(now())
